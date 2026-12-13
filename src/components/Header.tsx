@@ -27,6 +27,7 @@ export function Header({
   }, []);
 
   const handleModeSwitch = (mode: ViewMode) => {
+    void soundEngine.resume();
     if (mode !== viewMode) {
       soundEngine.playDetentTick(1.1);
       onChangeViewMode(mode);
@@ -37,11 +38,13 @@ export function Header({
   };
 
   const handleWorksClick = () => {
+    void soundEngine.resume();
     soundEngine.playHoverBlip();
     onResetWorks();
   };
 
   const handleNavModal = (tab: 'about' | 'contact') => {
+    void soundEngine.resume();
     soundEngine.playHoverBlip();
     onOpenModal(activeModal === tab ? null : tab);
   };
@@ -61,7 +64,7 @@ export function Header({
           className="flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.02em] lowercase text-[#fafafa] hover:text-[#21ffc0] transition-colors cursor-pointer"
         >
           <span className="h-2 w-2 rounded-full bg-[#21ffc0]" />
-          <span>portfolio • 2026</span>
+          <span>cs portfolio • 2026</span>
         </button>
 
         {/* Center: Pill View Toggle (spiral / list) */}

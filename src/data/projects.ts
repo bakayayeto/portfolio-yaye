@@ -1,18 +1,18 @@
 /**
  * ============================================================================
- * PORTFOLIO PROJECTS CATALOG (Structured Placeholder Data)
+ * COMPUTER SCIENCE PORTFOLIO PROJECTS CATALOG
  * ============================================================================
- * All views (3D Spiral Gallery, Editorial List View, and Case Study Drawer)
- * are powered directly by this file.
+ * All views (3D Curved Spiral Gallery, Editorial List View, and Case Study
+ * Drawer) are powered directly from this file.
  *
- * HOW TO SWAP IN YOUR OWN PROJECTS:
- * 1. Replace `coverImage` with your own high-resolution image URL or local
- *    asset path (e.g. `/media/project-01.webp`).
+ * HOW TO SWAP IN YOUR OWN MEDIA:
+ * 1. Replace `coverImage` with your own screenshot URL or local asset path
+ *    (e.g. `/media/ya-yey-preview.webp`).
  * 2. Optional `.mp4` video loops: add a `videoLoop` URL (e.g. `/media/demo.mp4`)
  *    on any project — the Case Study Drawer automatically renders an auto-playing
  *    muted `<video loop playsInline>` hero when `videoLoop` is provided.
- * 3. Update `title`, `category`, `role`, `client`, `year`, `tech_stack`,
- *    `summary`, `description`, `liveUrl`, and `githubUrl` for each item.
+ * 3. Update `liveUrl` and `githubUrl` to point directly to your live deployments
+ *    and repositories under `https://github.com/bakayayeto`.
  * ============================================================================
  */
 
@@ -38,171 +38,171 @@ export interface ProjectItem {
 
 export const PROJECTS: ProjectItem[] = [
   {
-    id: 'kinetik-audio',
+    id: 'ya-yey-lyrics-overlay',
     index: '01',
-    title: 'kinetik audio engine',
-    category: 'creative engineering',
-    role: 'lead audio & webgl engineer',
-    client: 'kinetik labs',
+    title: 'ya yey • desktop lyrics overlay',
+    category: 'desktop systems',
+    role: 'creator & systems engineer',
+    client: 'open-source release',
     year: '2026',
-    tech_stack: ['Web Audio API', 'Three.js', 'GLSL', 'TypeScript', 'WASM'],
+    tech_stack: ['Tauri v2', 'Rust', 'Windows SMTC API', 'TypeScript', 'Web Audio'],
     summary:
-      'Real-time procedural sound synthesis paired with GPU-instanced acoustic particle fields running at 120fps in the browser.',
+      'Ultra-lightweight (<50MB RAM) click-through desktop lyrics overlay hooked directly into Windows System Media Transport Controls and a native Rust audio pipeline.',
     description: [
-      'Kinetik Audio Engine explores zero-sample sound architecture for interactive web installations. Rather than downloading heavy audio stems, every mechanical click, spatial reverb tail, and harmonic swell is synthesized on the fly via custom AudioWorklet nodes.',
-      'A custom GLSL vertex shader reads real-time FFT magnitude bins directly into a 40,000-point displacement lattice, creating an instantaneous feedback loop between pointer velocity, acoustic timbre, and architectural light.'
+      'Ya Yey replaces bloated Electron music overlays with a native Tauri v2 + Rust architecture that idles below 50MB RAM. By subscribing directly to the Windows SMTC COM interface, it captures real-time track metadata and timeline position with millisecond precision across Spotify, browsers, and local media players.',
+      'A custom Win32 transparent click-through window layer pairs with synced LRC parsing and local fallback caching so floating lyrics stay crisp over full-screen games, code editors, and video calls without stealing focus.'
     ],
     coverImage:
       'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://example.com/kinetik-audio',
-    githubUrl: 'https://github.com/example/kinetik-audio',
+    liveUrl: 'https://github.com/bakayayeto',
+    githubUrl: 'https://github.com/bakayayeto',
     fallbackPalette: ['#0d1715', '#162b26', '#21ffc0'],
   },
   {
-    id: 'monolith-os',
+    id: 'neural-pathfinder-visualizer',
     index: '02',
-    title: 'monolith spatial os',
-    category: 'interface architecture',
-    role: 'principal frontend architect',
-    client: 'monolith collective',
+    title: 'neural pathfinder visualizer',
+    category: 'algorithms & graphics',
+    role: 'graphics & algorithms dev',
+    client: 'cs algorithms capstone',
     year: '2026',
-    tech_stack: ['React 19', 'React Three Fiber', 'GSAP', 'Tailwind CSS', 'WebGPU'],
+    tech_stack: ['TypeScript', 'WebGL', 'A* / Dijkstra', 'RRT*', 'GLSL'],
     summary:
-      'A tactile spatial desktop environment for reviewing generative architectural models and collaborative shader pipelines.',
+      'Interactive 3D graph and heuristic pathfinding sandbox comparing A*, Dijkstra, Bidirectional Search, and RRT* across procedural obstacle terrains in real time.',
     description: [
-      'Designed as an editorial counter-statement to cluttered CAD toolbars, Monolith Spatial OS strips windowing down to hairline grids, dark obsidian surfaces, and gesture-driven depth layers.',
-      'Engineers inspect multi-gigabyte point clouds with sub-millisecond inertial scroll physics, snapping between orthographic schematic views and free-orbit inspection chambers seamlessly.'
+      'Built to make heuristic graph search tangible, Neural Pathfinder renders 100,000+ instanced voxel nodes and dynamic open/closed priority frontiers directly on the GPU while stepping deterministic TypeScript graph solvers at variable speeds.',
+      'Users sculpt weighted cost fields, inject diagonal clearance constraints, and inspect real-time metrics including nodes expanded, branching factor, heuristic admissibility, and path optimality.'
     ],
     coverImage:
       'https://images.unsplash.com/photo-1614850523296-d8c1af93d400?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://example.com/monolith-os',
-    githubUrl: 'https://github.com/example/monolith-os',
-    fallbackPalette: ['#121216', '#22242e', '#6ee7d8'],
+    liveUrl: 'https://github.com/bakayayeto',
+    githubUrl: 'https://github.com/bakayayeto',
+    fallbackPalette: ['#121216', '#22242e', '#21ffc0'],
   },
   {
-    id: 'helios-shader-lab',
+    id: 'mini-c-compiler-vm',
     index: '03',
-    title: 'helios shader foundry',
-    category: 'graphics & shaders',
-    role: 'creative technologist',
-    client: 'helios digital',
+    title: 'mini-c compiler & bytecode vm',
+    category: 'compilers & languages',
+    role: 'compiler engineer',
+    client: 'systems coursework',
     year: '2025',
-    tech_stack: ['GLSL', 'Three.js', 'TypeScript', 'Vite', 'Node Graph'],
+    tech_stack: ['C++20', 'LLVM IR', 'Custom Bytecode VM', 'CMake', 'Catch2'],
     summary:
-      'Browser-native PBR material authoring suite featuring live raymarched signed distance field previews and instant WGSL export.',
+      'End-to-end compiler toolchain for a C-like language featuring a hand-written lexer, recursive-descent parser, SSA AST optimizer, and register/stack bytecode VM.',
     description: [
-      'Helios Shader Foundry empowers design teams to author iridescent glass, brushed obsidian metal, and fluid refraction shaders without leaving the browser.',
-      'Each node compiles incrementally into optimized fragment programs with hot-swapped uniforms, allowing art directors to test lighting probes and export production-ready shader modules in one click.'
+      'Implemented from first principles in modern C++20 without parser generators, the compiler lowers typed functions, pointers, structs, and control flow into a clean typed AST before running constant folding, dead-code elimination, and tail-call optimization passes.',
+      'Supports two interchangeable backends: a custom compact bytecode virtual machine with step-through debugger and heap mark-and-sweep GC, alongside an optional LLVM IR emitter for native machine code generation.'
     ],
     coverImage:
       'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://example.com/helios-foundry',
-    githubUrl: 'https://github.com/example/helios-foundry',
+    liveUrl: 'https://github.com/bakayayeto',
+    githubUrl: 'https://github.com/bakayayeto',
     fallbackPalette: ['#141219', '#2b1e36', '#21ffc0'],
   },
   {
-    id: 'vortex-telemetry',
+    id: 'distributed-raft-kv',
     index: '04',
-    title: 'vortex orbital telemetry',
-    category: 'data visualization',
-    role: 'full-stack graphics engineer',
-    client: 'vortex aerospace',
+    title: 'distributed raft kv-store',
+    category: 'distributed systems',
+    role: 'backend systems engineer',
+    client: 'distributed systems lab',
     year: '2025',
-    tech_stack: ['Three.js', 'WebSockets', 'Rust', 'TypeScript', 'D3'],
+    tech_stack: ['Go', 'gRPC', 'Raft Consensus', 'Protobuf', 'BoltDB'],
     summary:
-      'Low-latency 3D orbital trajectory visualization streaming live satellite ephemeris data across 1,400 concurrent tracks.',
+      'Fault-tolerant replicated key-value store implementing Raft leader election, persistent write-ahead logs, snapshot compaction, and linearizable client reads.',
     description: [
-      'Built for mission operators who need clarity under dense telemetry loads, Vortex renders orbital corridors, ground-station visibility cones, and signal degradation heatmaps on a high-contrast dark canvas.',
-      'Custom instanced line geometry and binary WebSocket delta compression cut browser memory usage by 68% while maintaining locked frame pacing during peak downlink bursts.'
+      'Engineered to survive network partitions, packet drops, and sudden node crashes without losing committed writes. Each cluster replica communicates over multiplexed gRPC streams using strict term validation and heartbeat quorum leases.',
+      'Includes a deterministic chaos-testing harness simulating split-brain partitions and asymmetric latency spikes, plus an embedded telemetry UI showing live commit indices, term transitions, and log compaction snapshots.'
     ],
     coverImage:
       'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://example.com/vortex-telemetry',
-    githubUrl: 'https://github.com/example/vortex-telemetry',
+    liveUrl: 'https://github.com/bakayayeto',
+    githubUrl: 'https://github.com/bakayayeto',
     fallbackPalette: ['#0a131c', '#12263a', '#38bdf8'],
   },
   {
-    id: 'obsidian-commerce',
+    id: 'realtime-sign-language-vision',
     index: '05',
-    title: 'obsidian atelier flagship',
-    category: 'interactive commerce',
-    role: 'interactive director & dev',
-    client: 'atelier noir',
+    title: 'real-time sign language vision',
+    category: 'ai & computer vision',
+    role: 'ml & edge vision engineer',
+    client: 'accessibility research',
     year: '2025',
-    tech_stack: ['React', 'GSAP', 'Three.js', 'Tailwind CSS', 'Headless CMS'],
+    tech_stack: ['Python', 'PyTorch', 'OpenCV', 'ONNX Runtime', 'WebAssembly'],
     summary:
-      'Editorial brutalist luxury flagship featuring inertial 3D garment inspection, micro-acoustic feedback, and zero-layout-shift transitions.',
+      'Low-latency hand-landmark gesture classifier translating continuous fingerspelling and dynamic sign sequences directly on edge hardware and in the browser.',
     description: [
-      'Atelier Noir sought an online flagship that mirrored the physical silence and materiality of their Paris showroom. Every interaction pairs razor-thin typography with weighted scroll damping and tactile micro-clicks.',
-      'High-resolution fabric macro scans transition seamlessly into interactive WebGL drapes, elevating average session duration by 2.4x while preserving sub-second first contentful paint.'
+      'Combines a 21-keypoint skeletal landmark extractor with a quantized lightweight temporal transformer trained in PyTorch, eliminating lighting sensitivity and background clutter while keeping model weights under 6MB.',
+      'Exported to ONNX Runtime with WebAssembly/WebGL execution providers to achieve sub-25ms inference per frame completely client-side with zero video frames leaving the user device.'
     ],
     coverImage:
       'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://example.com/obsidian-atelier',
-    githubUrl: 'https://github.com/example/obsidian-atelier',
+    liveUrl: 'https://github.com/bakayayeto',
+    githubUrl: 'https://github.com/bakayayeto',
     fallbackPalette: ['#171316', '#2c2028', '#21ffc0'],
   },
   {
-    id: 'aether-synth',
+    id: 'kernel-ebpf-firewall',
     index: '06',
-    title: 'aether modular synth',
-    category: 'web audio & instruments',
-    role: 'creator & dsp engineer',
-    client: 'independent release',
+    title: 'kernel-space packet firewall',
+    category: 'networking & security',
+    role: 'systems & kernel developer',
+    client: 'linux networking project',
     year: '2025',
-    tech_stack: ['Web Audio API', 'TypeScript', 'Canvas 2D', 'MIDI API', 'React'],
+    tech_stack: ['C', 'Linux eBPF', 'XDP', 'RingBuf', 'TypeScript'],
     summary:
-      'Polyphonic patch-bay synthesizer with oscilloscope telemetry, hardware WebMIDI controller sync, and generative Euclidean sequencing.',
+      'High-throughput eBPF/XDP packet filtering engine dropping malformed floods at NIC driver speed paired with a live ring-buffer traffic telemetry dashboard.',
     description: [
-      'Aether translates Eurorack modular synthesis into an ultra-crisp monochrome studio instrument. Users route oscillators, resonant filters, and stochastic LFOs with zero-latency visual cable physics.',
-      'Supports full hardware WebMIDI input, real-time dual-trace oscilloscope rendering, and instant JSON preset sharing directly through URL hashes.'
+      'Attached directly at the Linux Express Data Path (XDP) hook before sk_buff allocation, the C eBPF program inspects L2/L3/L4 headers in nanoseconds to enforce token-bucket rate limits and dynamic CIDR blocklists stored in BPF hash maps.',
+      'Per-CPU ring buffers stream real-time drop counters, protocol histograms, and anomaly alerts to a lightweight user-space daemon and dark-mode telemetry UI without degrading forwarding throughput.'
     ],
     coverImage:
       'https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://example.com/aether-synth',
-    githubUrl: 'https://github.com/example/aether-synth',
+    liveUrl: 'https://github.com/bakayayeto',
+    githubUrl: 'https://github.com/bakayayeto',
     fallbackPalette: ['#0f1414', '#1b2726', '#21ffc0'],
   },
   {
-    id: 'chrono-index',
+    id: 'audio-reactive-3d-portfolio',
     index: '07',
-    title: 'chrono design index',
-    category: 'editorial archive',
-    role: 'design engineer',
-    client: 'chrono press',
-    year: '2024',
-    tech_stack: ['TypeScript', 'GSAP', 'React', 'WebGL Postprocessing', 'CSS Grid'],
+    title: 'audio-reactive 3d portfolio',
+    category: 'creative engineering',
+    role: 'designer & webgl engineer',
+    client: 'personal flagship',
+    year: '2026',
+    tech_stack: ['React Three Fiber', 'Three.js', 'GLSL', 'Web Audio API', 'GSAP'],
     summary:
-      'An interactive chronological archive documenting 40 years of Swiss typographic systems and experimental computational poster art.',
+      'Curved cylindrical 3D spiral showcase featuring infinite modular helix wrapping, inertial drag physics, and a zero-asset procedural Web Audio DSP synthesizer.',
     description: [
-      'Chrono Design Index pairs strict Swiss hairline grids with fluid cursor-tracking media previews and keyboard-first archival navigation.',
-      'Readers switch effortlessly between a spatial timeline and a dense typographic index, uncovering high-resolution specimen sheets, grid overlays, and curatorial essays.'
+      'Designed around strict Swiss editorial minimalism, this portfolio bends subdivided card meshes directly onto a vertical cylindrical helix wall so every item hugs the orbital path as you scroll infinitely from project 01 through 08 and back.',
+      'Every scroll detent, hover chime, and case-study swell is synthesized in real time through a DynamicsCompressor-mastered Web Audio graph with zero external audio files.'
     ],
     coverImage:
       'https://images.unsplash.com/photo-1618172193763-c511deb635ca?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://example.com/chrono-index',
-    githubUrl: 'https://github.com/example/chrono-index',
-    fallbackPalette: ['#141414', '#262626', '#a3e635'],
+    liveUrl: 'https://github.com/bakayayeto/portfolio',
+    githubUrl: 'https://github.com/bakayayeto/portfolio',
+    fallbackPalette: ['#141414', '#262626', '#21ffc0'],
   },
   {
-    id: 'solstice-field',
+    id: 'git-graph-time-machine',
     index: '08',
-    title: 'solstice acoustic pavilion',
-    category: 'spatial installation',
-    role: 'technical director',
-    client: 'biennale of sound',
+    title: 'git-graph & branch time-machine',
+    category: 'developer tooling',
+    role: 'rust & wasm engineer',
+    client: 'dev-tools experiment',
     year: '2024',
-    tech_stack: ['Three.js', 'GLSL', 'Web Audio API', 'OSC', 'TypeScript'],
+    tech_stack: ['Rust', 'WebAssembly', 'React', 'Canvas 2D', 'TypeScript'],
     summary:
-      'Companion WebGL digital twin for a 16-channel architectural sound pavilion, translating live spatial acoustics into luminous ribbon geometry.',
+      'Interactive commit DAG visualizer and repository state replay tool powered by a Rust-compiled WebAssembly graph layout engine.',
     description: [
-      'Commissioned alongside a physical architectural pavilion, Solstice lets remote visitors walk through a real-time acoustic twin where 16 virtual loudspeakers sculpt generative light planes in obsidian space.',
-      'Binaural HRTF panning adapts dynamically to camera yaw and elevation, giving headphone listeners an authentic sense of physical enclosure.'
+      'Parses complex multi-branch Git histories inside a WebAssembly module built in Rust, computing topological lane assignments, merge-base ancestry highlights, and reflog transitions at 60fps for repositories with 10,000+ commits.',
+      'An interactive time-scrubber lets students and engineers step forward and backward through rebases, cherry-picks, and merge conflicts to understand Git internals visually.'
     ],
     coverImage:
       'https://images.unsplash.com/photo-1604076913837-52ab5629fba9?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://example.com/solstice-pavilion',
-    githubUrl: 'https://github.com/example/solstice-pavilion',
+    liveUrl: 'https://github.com/bakayayeto',
+    githubUrl: 'https://github.com/bakayayeto',
     fallbackPalette: ['#111118', '#1f2335', '#21ffc0'],
   },
 ];

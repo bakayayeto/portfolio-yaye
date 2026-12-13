@@ -10,33 +10,36 @@ interface AboutContactModalProps {
   onClose: () => void;
 }
 
-const CONTACT_EMAIL = 'hello@portfolio2026.dev';
+const CONTACT_EMAIL = 'bakayayeto@cs-portfolio.dev';
 
-const CAPABILITIES = [
-  'real-time webgl & three.js experiences',
-  'procedural web audio synthesis & sound design',
-  'creative frontend & design systems architecture',
-  'high-frequency data visualization & shaders',
-];
-
-const CORE_STACK = [
-  'TypeScript',
-  'React 19',
-  'Three.js / R3F',
-  'GLSL / WGSL',
-  'Web Audio API',
-  'GSAP',
-  'Tailwind CSS',
-  'Vite',
-  'Node.js',
-  'Rust / WASM',
+const SKILL_CATEGORIES: Array<{ label: string; items: string[] }> = [
+  {
+    label: 'Languages',
+    items: ['Rust', 'TypeScript', 'C / C++20', 'Go', 'Python', 'SQL', 'GLSL'],
+  },
+  {
+    label: 'Systems & Backend',
+    items: ['Tauri v2', 'Linux eBPF / XDP', 'gRPC & Raft', 'LLVM IR', 'WebAssembly', 'Node.js'],
+  },
+  {
+    label: 'Frontend & Graphics',
+    items: ['React 19', 'Three.js / R3F', 'WebGL', 'Web Audio API', 'GSAP', 'Tailwind CSS'],
+  },
+  {
+    label: 'Tools',
+    items: ['Git', 'Docker', 'CMake', 'PyTorch / ONNX', 'Vite', 'Linux'],
+  },
 ];
 
 const SOCIAL_LINKS = [
-  { label: 'github', handle: '@portfolio-2026', href: 'https://github.com' },
-  { label: 'x / twitter', handle: '@portfolio2026', href: 'https://x.com' },
-  { label: 'linkedin', handle: 'in/portfolio-2026', href: 'https://linkedin.com' },
-  { label: 'read.cv', handle: 'read.cv/portfolio2026', href: 'https://read.cv' },
+  { label: 'github', handle: '@bakayayeto', href: 'https://github.com/bakayayeto' },
+  {
+    label: 'portfolio repo',
+    handle: 'bakayayeto/portfolio',
+    href: 'https://github.com/bakayayeto/portfolio',
+  },
+  { label: 'linkedin', handle: 'in/bakayayeto', href: 'https://linkedin.com' },
+  { label: 'x / twitter', handle: '@bakayayeto', href: 'https://x.com' },
 ];
 
 export function AboutContactModal({
@@ -98,6 +101,7 @@ export function AboutContactModal({
   if (!activeTab) return null;
 
   const handleCopyEmail = async () => {
+    void soundEngine.resume();
     soundEngine.playSelectSwell();
     try {
       await navigator.clipboard.writeText(CONTACT_EMAIL);
@@ -141,6 +145,7 @@ export function AboutContactModal({
             <button
               type="button"
               onClick={() => {
+                void soundEngine.resume();
                 soundEngine.playHoverBlip();
                 onChangeTab('about');
               }}
@@ -155,6 +160,7 @@ export function AboutContactModal({
             <button
               type="button"
               onClick={() => {
+                void soundEngine.resume();
                 soundEngine.playHoverBlip();
                 onChangeTab('contact');
               }}
@@ -171,6 +177,7 @@ export function AboutContactModal({
           <button
             type="button"
             onClick={() => {
+              void soundEngine.resume();
               soundEngine.playHoverBlip();
               onClose();
             }}
@@ -187,49 +194,42 @@ export function AboutContactModal({
             <div className="space-y-8">
               <div>
                 <p className="mb-2 text-[12px] font-mono uppercase tracking-wider text-[#21ffc0]">
-                  creative technologist &amp; software engineer
+                  computer science student &amp; software engineer
                 </p>
                 <h2 className="display-heading font-semibold text-[#fafafa] mb-5">
-                  engineering tactile digital spaces
+                  from kernel hooks to 3d interfaces
                 </h2>
                 <p className="text-[16px] leading-[1.75] text-[#fafafa]/80">
-                  Independent interactive developer and software architect crafting high-precision
-                  WebGL installations, audio-reactive interfaces, and resilient frontend systems.
-                  Combining strict Swiss editorial structure with sub-millisecond physics and
-                  real-time procedural synthesis.
+                  Computer Science student focused on systems programming, full-stack software
+                  engineering, algorithms, and high-craft interactive interfaces. I enjoy building
+                  close to the metal—writing Rust desktop utilities, compilers, distributed
+                  consensus engines, and eBPF packet filters—and pairing them with fluid WebGL and
+                  audio-reactive web experiences.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 border-t border-[rgba(250,250,250,0.2)] pt-8">
-                <div>
-                  <h3 className="mb-4 text-[12px] font-mono uppercase tracking-wider text-[#fafafa]/45">
-                    capabilities
-                  </h3>
-                  <ul className="space-y-2.5 text-[15px] text-[#fafafa]/85 lowercase">
-                    {CAPABILITIES.map((cap) => (
-                      <li key={cap} className="flex items-start gap-2.5">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#21ffc0]" />
-                        <span>{cap}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <h3 className="mb-4 text-[12px] font-mono uppercase tracking-wider text-[#fafafa]/45">
-                    core stack
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {CORE_STACK.map((item) => (
-                      <span
-                        key={item}
-                        className="rounded-full border border-[rgba(250,250,250,0.2)] bg-[#171717] px-3 py-1 text-[13px] text-[#fafafa]/85"
-                      >
-                        {item}
-                      </span>
-                    ))}
+              {/* Categorized Technical Skills */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-t border-[rgba(250,250,250,0.2)] pt-8">
+                {SKILL_CATEGORIES.map((group) => (
+                  <div
+                    key={group.label}
+                    className="rounded-xl border border-[rgba(250,250,250,0.16)] bg-[#171717]/45 p-4"
+                  >
+                    <h3 className="mb-3 text-[12px] font-mono uppercase tracking-wider text-[#21ffc0]">
+                      {group.label}
+                    </h3>
+                    <div className="flex flex-wrap gap-1.5">
+                      {group.items.map((skill) => (
+                        <span
+                          key={skill}
+                          className="rounded-full border border-[rgba(250,250,250,0.2)] bg-[#0a0a0a] px-3 py-1 text-[12.5px] text-[#fafafa]/85"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
             </div>
           ) : (
@@ -237,14 +237,14 @@ export function AboutContactModal({
               <div>
                 <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#21ffc0]/40 bg-[#21ffc0]/10 px-3 py-1 text-[12px] font-mono text-[#21ffc0]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#21ffc0]" />
-                  <span>available for select 2026 commissions</span>
+                  <span>open to swe internships &amp; 2026 engineering roles</span>
                 </div>
                 <h2 className="display-heading font-semibold text-[#fafafa] mb-4">
-                  let&apos;s build something resonant
+                  let&apos;s build something fast &amp; resilient
                 </h2>
                 <p className="text-[16px] leading-relaxed text-[#fafafa]/75">
-                  Reach out for interactive flagship builds, WebGL creative direction, or technical
-                  architecture partnerships.
+                  Reach out for software engineering internships, systems or full-stack
+                  collaborations, or open-source tooling projects.
                 </p>
               </div>
 

@@ -51,6 +51,7 @@ export function ListView({ onSelectProject }: ListViewProps) {
   }, []);
 
   const handleRowEnter = (project: ProjectItem, e: React.MouseEvent) => {
+    void soundEngine.resume();
     soundEngine.playHoverBlip();
     setHoveredProject(project);
 
@@ -111,8 +112,8 @@ export function ListView({ onSelectProject }: ListViewProps) {
             <h1 className="display-heading font-semibold text-[#fafafa]">selected works</h1>
           </div>
           <p className="max-w-sm text-[15px] leading-relaxed text-[#fafafa]/65 lowercase">
-            interactive installations, real-time webgl systems, and procedural web audio
-            engineering.
+            systems programming, compilers, distributed infrastructure, computer vision, and
+            interactive webgl engineering.
           </p>
         </div>
 

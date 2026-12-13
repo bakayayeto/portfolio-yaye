@@ -77,9 +77,9 @@ export function EntryGate({ onEntered }: EntryGateProps) {
     >
       {/* Top Hairline Bar */}
       <div className="flex items-center justify-between border-b border-[#0a0a0a]/15 pb-4 text-[14px] tracking-tight">
-        <span className="font-semibold lowercase">portfolio • 2026</span>
+        <span className="font-semibold lowercase">cs portfolio • 2026</span>
         <span className="text-[#0a0a0a]/60 lowercase hidden sm:inline">
-          interactive &amp; software engineering
+          computer science • systems &amp; software engineering
         </span>
         <span className="font-mono text-[13px] text-[#0a0a0a]/60">
           {isReady ? 'ready' : 'initializing'}
@@ -141,7 +141,7 @@ export function EntryGate({ onEntered }: EntryGateProps) {
       {/* Bottom Editorial Note */}
       <div className="flex items-center justify-between border-t border-[#0a0a0a]/15 pt-4 text-[13px] text-[#0a0a0a]/60 lowercase">
         <span>web audio api • procedural synthesis</span>
-        <span>scroll / drag to orbit</span>
+        <span>infinite 3d helix • scroll / drag</span>
       </div>
     </div>
   );

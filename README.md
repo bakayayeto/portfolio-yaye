@@ -4,9 +4,9 @@ An audio-reactive 3D spiral portfolio website built with **Vite**, **React**, **
 
 ## Features
 
-- **Procedural Web Audio Engine (`src/audio/spiralSoundEngine.ts`):** Real-time Web Audio synthesis with zero `.mp3`/`.wav` downloads — mechanical scroll detent ticks (`180Hz -> 60Hz` over `18ms` with `45ms` cooldown), hover micro-clicks (`12ms` filtered noise + `1200Hz` sine), and warm low-pass harmonic case-study swells (`110Hz` + `165Hz`).
+- **Procedural Web Audio Engine (`src/audio/spiralSoundEngine.ts`):** Real-time Web Audio synthesis routed through a master `DynamicsCompressorNode` + `GainNode` — punchy rotary detent ticks (`260Hz -> 65Hz` triangle + `1800Hz` high-passed click), dual-harmonic hover chimes (`1150Hz` + `1725Hz`), and warm harmonic case-study swells (`110Hz` + `165Hz` + `220Hz`).
 - **Inverted Curtain Entry Gate (`src/components/EntryGate.tsx`):** Full-viewport `#fafafa` loading gate (`00` → `100`) with **enter with sound** and **enter without sound** choices.
-- **Interactive 3D Spiral Gallery (`src/components/SpiralGallery.tsx`):** Cylindrical helix layout with smooth `lerp` wheel/drag/keyboard physics, velocity tilt, depth-based obsidian fade, `#21ffc0` hover framing, and bottom-left editorial HUD.
+- **Curved Infinite 3D Spiral Gallery (`src/components/SpiralGallery.tsx`):** Subdivided cylindrical arc card meshes (`32×8`) bent to hug the `R = 3.2` helix wall with matching curved `#21ffc0` perimeter frames, seamless infinite `01 → 08 → 01` modular wrapping, smooth `lerp` wheel/drag/keyboard physics, velocity tilt, and bottom-left editorial HUD.
 - **Minimal Editorial List View (`src/components/ListView.tsx`):** Full-width hairline index rows with a GSAP-smoothed `320×200` cursor-following floating preview card.
 - **Case Study Drawer & About/Contact Overlays (`src/components/ProjectDetailDrawer.tsx`, `src/components/AboutContactModal.tsx`):** Full-screen slide-over project drawer (supports optional `.mp4` video loops and `"next project →"` navigation) and an editorial About/Contact modal with one-click email copy + `"copied"` toast feedback.
 

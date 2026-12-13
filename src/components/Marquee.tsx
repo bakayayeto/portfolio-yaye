@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 
-const MARQUEE_PHRASE = 'selected works • 2026 • interactive & software engineering •';
+const MARQUEE_PHRASE = 'computer science • software engineering • systems & creative dev • 2026 •';
 
 export function Marquee() {
   const containerRef = useRef<HTMLDivElement>(null);

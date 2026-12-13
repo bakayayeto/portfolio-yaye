@@ -16,6 +16,7 @@ export default function App() {
   const [activeModal, setActiveModal] = useState<InfoModalTab>(null);
 
   const handleSelectProject = useCallback((project: ProjectItem) => {
+    void soundEngine.resume();
     soundEngine.playSelectSwell();
     setActiveModal(null);
     setSelectedProject(project);
