@@ -597,7 +597,14 @@ export function SpiralGallery({ onSelectProject, isModalOpen }: SpiralGalleryPro
 
     const distanceFromFront = Math.abs(getWrappedOffset(index, currentScrollRef.current, count));
     if (distanceFromFront < 0.35 || index === activeIndex) {
-      onSelectProject(PROJECTS[index]);
+      const project = PROJECTS[index];
+      if (project.openLiveOnCardClick && project.liveUrl) {
+        void soundEngine.resume();
+        soundEngine.playSelectSwell();
+        window.open(project.liveUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        onSelectProject(project);
+      }
     } else {
       rotateShortestToIndex(index);
       soundEngine.playDetentTick(1.2);
@@ -654,11 +661,36 @@ export function SpiralGallery({ onSelectProject, isModalOpen }: SpiralGalleryPro
             <h1 className="display-heading font-semibold text-[#fafafa] transition-colors duration-200 group-hover:text-[#21ffc0]">
               {displayProject.title}
             </h1>
-            <div className="mt-3 inline-flex items-center gap-2 text-[14px] text-[#fafafa]/70 group-hover:text-[#21ffc0] transition-colors lowercase">
+          </button>
+
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            {displayProject.openLiveOnCardClick && displayProject.liveUrl && (
+              <a
+                href={displayProject.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => {
+                  void soundEngine.resume();
+                  soundEngine.playSelectSwell();
+                }}
+                onMouseEnter={() => soundEngine.playHoverBlip()}
+                className="group inline-flex items-center gap-1.5 rounded-full border border-[#21ffc0]/60 bg-[#21ffc0]/10 px-3.5 py-1 text-[13px] font-medium lowercase text-[#21ffc0] transition-all hover:bg-[#21ffc0] hover:text-[#0a0a0a]"
+              >
+                <span>visit {displayProject.liveUrl.replace(/^https?:\/\//, '')}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onSelectProject(displayProject)}
+              onMouseEnter={() => soundEngine.playHoverBlip()}
+              className="group inline-flex items-center gap-2 text-[14px] text-[#fafafa]/70 hover:text-[#21ffc0] transition-colors lowercase cursor-pointer"
+            >
               <span>open case study</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </div>
-          </button>
+            </button>
+          </div>
         </div>
 
         {/* Bottom-Right Infinite Helix Stepper */}

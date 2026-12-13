@@ -118,7 +118,13 @@ export function ProjectDetailDrawer({
           </div>
 
           {/* Hero Media Container */}
-          <div className="relative mb-12 overflow-hidden rounded-2xl border border-[rgba(250,250,250,0.2)] bg-[#171717] aspect-[16/9]">
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noreferrer"
+            onMouseEnter={() => soundEngine.playHoverBlip()}
+            className="group relative mb-12 block overflow-hidden rounded-2xl border border-[rgba(250,250,250,0.2)] bg-[#171717] aspect-[16/9] transition-colors hover:border-[#21ffc0]"
+          >
             {project.videoLoop ? (
               <video
                 src={project.videoLoop}
@@ -133,10 +139,10 @@ export function ProjectDetailDrawer({
               <img
                 src={project.coverImage}
                 alt={project.title}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
               />
             )}
-          </div>
+          </a>
 
           {/* Year / Role / Client Metadata Grid */}
           <div className="mb-12 grid grid-cols-1 sm:grid-cols-3 border-y border-[rgba(250,250,250,0.2)] divide-y sm:divide-y-0 sm:divide-x divide-[rgba(250,250,250,0.2)]">

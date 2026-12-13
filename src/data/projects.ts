@@ -32,6 +32,8 @@ export interface ProjectItem {
   videoLoop?: string;
   liveUrl: string;
   githubUrl: string;
+  /** When true, clicking the focused 3D card opens liveUrl directly in a new tab */
+  openLiveOnCardClick?: boolean;
   /** Subtle fallback palette for instant WebGL canvas placeholder while coverImage streams */
   fallbackPalette: [string, string, string];
 }
@@ -80,11 +82,11 @@ export const PROJECTS: ProjectItem[] = [
       'Built for Heigen Studio as an end-to-end production monorepo: a Django 5 + Django REST Framework API backed by PostgreSQL, an Electron desktop staff suite (Chart.js KPI dashboards, customer/coupon/loyalty workflows, PDF exports, and audit logs), and an Expo React Native customer booking kiosk.',
       'Integrates scikit-learn, XGBoost, and a scikit-surprise SVD++ collaborative package recommender for personalized returning-customer suggestions and renewal prediction, complete with one-click Windows service orchestration and Cloudflare/ngrok tunnel sharing.'
     ],
-    coverImage:
-      'https://images.unsplash.com/photo-1614850523296-d8c1af93d400?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://github.com/bakayayeto/Snaplytics',
+    coverImage: '/media/snaplytics-frontpage.png',
+    liveUrl: 'https://thesis.pinoyflex.tv',
     githubUrl: 'https://github.com/bakayayeto/Snaplytics',
-    fallbackPalette: ['#121216', '#22242e', '#21ffc0'],
+    openLiveOnCardClick: true,
+    fallbackPalette: ['#121216', '#1c2b36', '#21ffc0'],
   },
   {
     id: 'mini-c-compiler-vm',
