@@ -264,7 +264,7 @@ export function AboutContactModal({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
-                    className="text-[20px] sm:text-[24px] font-semibold tracking-[-0.02em] text-[#fafafa] hover:text-[#21ffc0] transition-colors break-all"
+                    className="text-[16px] sm:text-[20px] font-semibold tracking-[-0.02em] text-[#fafafa] hover:text-[#21ffc0] transition-colors break-words"
                   >
                     {CONTACT_EMAIL}
                   </a>
