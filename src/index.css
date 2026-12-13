@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-obsidian: #0a0a0a;
+  --color-surface: #171717;
+  --color-offwhite: #fafafa;
+  --color-mint: #21ffc0;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #0a0a0a;
+    color: #fafafa;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow-x: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+.display-heading {
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+  text-transform: lowercase;
+}
+
+.hairline-border {
+  border-color: rgba(250, 250, 250, 0.2);
+}
+
+/* Equalizer micro-bar animation for live sound indicator */
+@keyframes eq-bounce-1 {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes eq-bounce-2 {
+  0%, 100% { transform: scaleY(0.85); }
+  50% { transform: scaleY(0.3); }
+}
+
+@keyframes eq-bounce-3 {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(0.95); }
+}
+
+.eq-bar-1 {
+  animation: eq-bounce-1 0.85s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+.eq-bar-2 {
+  animation: eq-bounce-2 0.65s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+.eq-bar-3 {
+  animation: eq-bounce-3 0.95s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+/* Custom minimal scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(250, 250, 250, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #21ffc0;
+}
