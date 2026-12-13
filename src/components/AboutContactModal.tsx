@@ -10,7 +10,7 @@ interface AboutContactModalProps {
   onClose: () => void;
 }
 
-const CONTACT_EMAIL = 'bakayayeto@cs-portfolio.dev';
+const CONTACT_EMAIL = 'torcelinoariel0412@gmail.com';
 
 const SKILL_CATEGORIES: Array<{ label: string; items: string[] }> = [
   {
@@ -34,12 +34,20 @@ const SKILL_CATEGORIES: Array<{ label: string; items: string[] }> = [
 const SOCIAL_LINKS = [
   { label: 'github', handle: '@bakayayeto', href: 'https://github.com/bakayayeto' },
   {
-    label: 'portfolio repo',
-    handle: 'bakayayeto/portfolio',
-    href: 'https://github.com/bakayayeto/portfolio',
+    label: 'facebook',
+    handle: 'ariel.torcelino.69',
+    href: 'https://www.facebook.com/ariel.torcelino.69',
   },
-  { label: 'linkedin', handle: 'in/bakayayeto', href: 'https://linkedin.com' },
-  { label: 'x / twitter', handle: '@bakayayeto', href: 'https://x.com' },
+  {
+    label: 'instagram',
+    handle: '@yayayayieee_t',
+    href: 'https://www.instagram.com/yayayayieee_t/',
+  },
+  {
+    label: 'gmail',
+    handle: 'torcelinoariel0412@gmail.com',
+    href: 'mailto:torcelinoariel0412@gmail.com',
+  },
 ];
 
 export function AboutContactModal({
@@ -254,9 +262,12 @@ export function AboutContactModal({
                   direct email
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <span className="text-[20px] sm:text-[24px] font-semibold tracking-[-0.02em] text-[#fafafa] break-all">
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="text-[20px] sm:text-[24px] font-semibold tracking-[-0.02em] text-[#fafafa] hover:text-[#21ffc0] transition-colors break-all"
+                  >
                     {CONTACT_EMAIL}
-                  </span>
+                  </a>
 
                   <button
                     type="button"
@@ -293,8 +304,8 @@ export function AboutContactModal({
                     <a
                       key={social.label}
                       href={social.href}
-                      target="_blank"
-                      rel="noreferrer"
+                      target={social.href.startsWith('mailto:') ? undefined : '_blank'}
+                      rel={social.href.startsWith('mailto:') ? undefined : 'noreferrer'}
                       onMouseEnter={() => soundEngine.playHoverBlip()}
                       className="group flex items-center justify-between rounded-xl border border-[rgba(250,250,250,0.2)] bg-[#171717]/50 px-4 py-3.5 transition-colors hover:border-[#21ffc0] hover:bg-[#171717]"
                     >
