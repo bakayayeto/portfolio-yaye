@@ -1,7 +1,8 @@
 /**
  * Procedural Web Audio API Synthesizer for the 3D Spiral Portfolio.
- * Features a master DynamicsCompressor + Gain output stage so crisp, punchy
- * tactile transients remain clearly audible without clipping or distortion.
+ * - Master DynamicsCompressor + Gain output stage for punchy, distortion-free UI sounds
+ * - Warm cozy ambient background soundscape (Fmaj9 lo-fi pad + pink/brown rain texture)
+ *   that fades in/out smoothly with zero pops via setTargetAtTime.
  */
 
 type SoundListener = (enabled: boolean) => void;
@@ -10,6 +11,12 @@ class SpiralSoundEngine {
   private ctx: AudioContext | null = null;
   private masterInput: DynamicsCompressorNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
+
+  // Cozy ambient soundscape nodes
+  private ambienceGain: GainNode | null = null;
+  private ambienceInitialized = false;
+  private raindropTimer: number | null = null;
+
   private isSoundEnabled = false;
   private lastDetentTime = 0;
   private lastHoverTime = 0;
@@ -57,6 +64,233 @@ class SpiralSoundEngine {
   }
 
   /**
+   * Lazily initializes the warm cozy ambient background soundscape:
+   * - Fmaj9 warm lo-fi pad routed through a 420Hz low-pass filter with 0.08Hz LFO breathing
+   * - Seamless 4-second procedural pink/brown noise bed filtered at 650Hz (soft rain / vinyl warmth)
+   */
+  private ensureAmbience(): void {
+    if (this.ambienceInitialized) return;
+    const graph = this.ensureGraph();
+    if (!graph) return;
+    const { ctx, out } = graph;
+    const now = ctx.currentTime;
+
+    // Master ambience fade bus (starts silent for pop-free fade-in)
+    const ambienceGain = ctx.createGain();
+    ambienceGain.gain.setValueAtTime(0.0001, now);
+    ambienceGain.connect(out);
+    this.ambienceGain = ambienceGain;
+
+    // --- 1. Warm Lo-Fi Fmaj9 Pad ---
+    const padFilter = ctx.createBiquadFilter();
+    padFilter.type = 'lowpass';
+    padFilter.frequency.setValueAtTime(420, now);
+    padFilter.Q.setValueAtTime(0.85, now);
+
+    // Slow 0.08Hz LFO gently breathing the pad filter cutoff (420Hz +/- 105Hz)
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(0.08, now);
+    const lfoDepth = ctx.createGain();
+    lfoDepth.gain.setValueAtTime(105, now);
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(padFilter.frequency);
+    lfo.start(now);
+
+    const padBus = ctx.createGain();
+    padBus.gain.setValueAtTime(0.68, now);
+    padFilter.connect(padBus);
+    padBus.connect(ambienceGain);
+
+    // Warm Fmaj9 voicing: F2, C3, E3, G3, A3 with gentle analog detune
+    const chordVoices: Array<{
+      freq: number;
+      type: OscillatorType;
+      detune: number;
+      gain: number;
+    }> = [
+      { freq: 87.31, type: 'sine', detune: -2, gain: 0.28 },
+      { freq: 130.81, type: 'triangle', detune: 3, gain: 0.16 },
+      { freq: 164.81, type: 'sine', detune: -4, gain: 0.18 },
+      { freq: 196.0, type: 'sine', detune: 2.5, gain: 0.16 },
+      { freq: 220.0, type: 'triangle', detune: -3, gain: 0.12 },
+    ];
+
+    chordVoices.forEach(({ freq, type, detune, gain }) => {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.setValueAtTime(detune, now);
+
+      const vGain = ctx.createGain();
+      vGain.gain.setValueAtTime(gain, now);
+
+      osc.connect(vGain);
+      vGain.connect(padFilter);
+      osc.start(now);
+    });
+
+    // --- 2. Cozy Pink/Brown Rain & Tape Texture Bed ---
+    const rainLength = Math.floor(ctx.sampleRate * 4);
+    const rainBuffer = ctx.createBuffer(1, rainLength, ctx.sampleRate);
+    const rainData = rainBuffer.getChannelData(0);
+
+    // Paul Kellet pink noise blended with brown low-frequency smoothing
+    let b0 = 0;
+    let b1 = 0;
+    let b2 = 0;
+    let b3 = 0;
+    let b4 = 0;
+    let b5 = 0;
+    let b6 = 0;
+    let lastBrown = 0;
+
+    for (let i = 0; i < rainLength; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
+      b6 = white * 0.115926;
+
+      lastBrown = (lastBrown + 0.03 * white) / 1.03;
+      rainData[i] = pink * 0.65 + lastBrown * 0.9;
+    }
+
+    // Gentle crossfade on buffer edges so the 4s loop has zero seam click
+    const fadeSamples = Math.floor(ctx.sampleRate * 0.08);
+    for (let i = 0; i < fadeSamples; i++) {
+      const w = i / fadeSamples;
+      const tailIdx = rainLength - fadeSamples + i;
+      rainData[i] = rainData[i] * w + rainData[tailIdx] * (1 - w);
+    }
+
+    const rainSource = ctx.createBufferSource();
+    rainSource.buffer = rainBuffer;
+    rainSource.loop = true;
+
+    const rainFilter = ctx.createBiquadFilter();
+    rainFilter.type = 'lowpass';
+    rainFilter.frequency.setValueAtTime(650, now);
+    rainFilter.Q.setValueAtTime(0.55, now);
+
+    const rainGain = ctx.createGain();
+    rainGain.gain.setValueAtTime(0.46, now);
+
+    rainSource.connect(rainFilter);
+    rainFilter.connect(rainGain);
+    rainGain.connect(ambienceGain);
+    rainSource.start(now);
+
+    this.ambienceInitialized = true;
+  }
+
+  /**
+   * Triggers subtle organic raindrop / vinyl micro-impulses while ambience is active.
+   */
+  private startRaindropLoop(): void {
+    if (typeof window === 'undefined' || this.raindropTimer !== null) return;
+
+    const scheduleNext = () => {
+      if (!this.isSoundEnabled) {
+        this.raindropTimer = null;
+        return;
+      }
+      const delayMs = 420 + Math.random() * 1150;
+      this.raindropTimer = window.setTimeout(() => {
+        this.raindropTimer = null;
+        if (!this.isSoundEnabled) return;
+        this.triggerCozyMicroImpulse();
+        scheduleNext();
+      }, delayMs);
+    };
+
+    scheduleNext();
+  }
+
+  private stopRaindropLoop(): void {
+    if (this.raindropTimer !== null) {
+      window.clearTimeout(this.raindropTimer);
+      this.raindropTimer = null;
+    }
+  }
+
+  private triggerCozyMicroImpulse(): void {
+    if (!this.isSoundEnabled || !this.ctx || !this.ambienceGain) return;
+    if (this.ctx.state !== 'running') return;
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    if (Math.random() < 0.6 && this.noiseBuffer) {
+      // Soft vinyl warmth micro-crackle
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1400 + Math.random() * 1200, now);
+      bp.Q.setValueAtTime(3.0, now);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.06 + Math.random() * 0.08, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(this.ambienceGain);
+
+      src.start(now);
+      src.stop(now + 0.016);
+    } else {
+      // Ultra-soft resonant raindrop tap
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      const baseFreq = 540 + Math.random() * 420;
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.38, now + 0.045);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.085, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+
+      osc.connect(g);
+      g.connect(this.ambienceGain);
+      osc.start(now);
+      osc.stop(now + 0.075);
+    }
+  }
+
+  /**
+   * Smoothly fades the cozy ambience in (~1.2s) or out (~0.4s) using setTargetAtTime
+   * so mute/unmute transitions have zero pops.
+   */
+  private syncAmbienceEnvelope(enabled: boolean): void {
+    if (enabled) {
+      this.ensureAmbience();
+      if (this.ctx && this.ambienceGain) {
+        const now = this.ctx.currentTime;
+        this.ambienceGain.gain.cancelScheduledValues(now);
+        // timeConstant 0.4s -> reaches ~95% in 1.2s at cozy gain 0.11
+        this.ambienceGain.gain.setTargetAtTime(0.11, now, 0.4);
+      }
+      this.startRaindropLoop();
+    } else {
+      this.stopRaindropLoop();
+      if (this.ctx && this.ambienceGain) {
+        const now = this.ctx.currentTime;
+        this.ambienceGain.gain.cancelScheduledValues(now);
+        // timeConstant 0.13s -> fades cleanly over ~0.4s
+        this.ambienceGain.gain.setTargetAtTime(0.0001, now, 0.13);
+      }
+    }
+  }
+
+  /**
    * Safely resumes a suspended AudioContext on any pointer/wheel/key gesture.
    */
   public async resume(): Promise<void> {
@@ -92,8 +326,11 @@ class SpiralSoundEngine {
     if (enableSound) {
       this.ensureGraph();
       void this.resume().then(() => {
+        this.syncAmbienceEnvelope(true);
         this.playEntryChime();
       });
+    } else {
+      this.syncAmbienceEnvelope(false);
     }
     this.notify();
   }
@@ -103,8 +340,11 @@ class SpiralSoundEngine {
     if (enabled) {
       this.ensureGraph();
       void this.resume().then(() => {
+        this.syncAmbienceEnvelope(true);
         this.playHoverBlip();
       });
+    } else {
+      this.syncAmbienceEnvelope(false);
     }
     this.notify();
   }
@@ -173,9 +413,8 @@ class SpiralSoundEngine {
     const now = ctx.currentTime;
     const clampedVel = Math.min(Math.max(Math.abs(velocity), 0.35), 2.5);
     const normVel = (clampedVel - 0.35) / (2.5 - 0.35);
-    const peakGain = 0.45 + normVel * 0.2; // 0.45 -> 0.65
+    const peakGain = 0.45 + normVel * 0.2;
 
-    // Triangle mechanical body (260Hz -> 65Hz over 28ms)
     const bodyDuration = 0.028;
     const triOsc = ctx.createOscillator();
     triOsc.type = 'triangle';
@@ -192,7 +431,6 @@ class SpiralSoundEngine {
     triOsc.start(now);
     triOsc.stop(now + bodyDuration + 0.005);
 
-    // High-passed (1800Hz) snappy noise transient (14ms)
     if (this.noiseBuffer) {
       const clickDuration = 0.014;
       const noise = ctx.createBufferSource();

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { EntryGate } from './components/EntryGate';
 import { Header, type InfoModalTab, type ViewMode } from './components/Header';
 import { Marquee } from './components/Marquee';
+import { PerspectiveDotField } from './components/PerspectiveDotField';
 import { SpiralGallery } from './components/SpiralGallery';
 import { ListView } from './components/ListView';
 import { ProjectDetailDrawer } from './components/ProjectDetailDrawer';
@@ -47,8 +48,11 @@ export default function App() {
       />
       <Marquee />
 
+      {/* Deep 3D Perspective Dot Tunnel Background (shared behind Spiral & List views) */}
+      <PerspectiveDotField />
+
       {/* Main Stage: 3D Audio-Reactive Spiral vs Editorial List */}
-      <main className="relative w-full">
+      <main className="relative z-10 w-full">
         {viewMode === 'spiral' ? (
           <SpiralGallery
             onSelectProject={handleSelectProject}

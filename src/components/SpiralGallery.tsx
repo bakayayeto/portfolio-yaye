@@ -469,7 +469,6 @@ function SpiralScene({
 
   return (
     <>
-      <color attach="background" args={['#0a0a0a']} />
       <fog attach="fog" args={['#0a0a0a', 7.2, 14.0]} />
       <group>
         {PROJECTS.map((project, index) => (
@@ -614,7 +613,7 @@ export function SpiralGallery({ onSelectProject, isModalOpen }: SpiralGalleryPro
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
-      className={`relative h-screen w-screen overflow-hidden bg-[#0a0a0a] select-none touch-none ${
+      className={`relative h-screen w-screen overflow-hidden bg-transparent select-none touch-none ${
         hoveredIndex !== null ? 'cursor-pointer' : isDraggingUI ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
@@ -622,7 +621,7 @@ export function SpiralGallery({ onSelectProject, isModalOpen }: SpiralGalleryPro
       <Canvas
         camera={{ position: [0, 0, 7.5], fov: 45 }}
         dpr={[1, 2]}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
         <SpiralScene
           targetScrollRef={targetScrollRef}

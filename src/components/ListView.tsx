@@ -74,7 +74,7 @@ export function ListView({ onSelectProject }: ListViewProps) {
 
   return (
     <section
-      className="relative min-h-screen w-full bg-[#0a0a0a] pt-32 pb-24 px-5 sm:px-8 md:px-12"
+      className="relative min-h-screen w-full bg-transparent pt-32 pb-24 px-5 sm:px-8 md:px-12"
       aria-label="Editorial project list"
     >
       {/* Floating Cursor-Following Media Preview (Desktop) */}

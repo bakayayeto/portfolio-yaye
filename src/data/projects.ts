@@ -40,43 +40,50 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'ya-yey-lyrics-overlay',
     index: '01',
-    title: 'ya yey • desktop lyrics overlay',
-    category: 'desktop systems',
-    role: 'creator & systems engineer',
+    title: 'ya yey • desktop lyrics & focus overlay',
+    category: 'desktop app',
+    role: 'creator • systems & ui engineer',
     client: 'open-source release',
     year: '2026',
-    tech_stack: ['Tauri v2', 'Rust', 'Windows SMTC API', 'TypeScript', 'Web Audio'],
+    tech_stack: ['Tauri v2', 'Rust', 'TypeScript', 'Windows SMTC', 'Web Audio API'],
     summary:
-      'Ultra-lightweight (<50MB RAM) click-through desktop lyrics overlay hooked directly into Windows System Media Transport Controls and a native Rust audio pipeline.',
+      'Transparent, click-through Windows desktop lyrics overlay and procedural ambient soundscape mixer built under 50MB RAM.',
     description: [
-      'Ya Yey replaces bloated Electron music overlays with a native Tauri v2 + Rust architecture that idles below 50MB RAM. By subscribing directly to the Windows SMTC COM interface, it captures real-time track metadata and timeline position with millisecond precision across Spotify, browsers, and local media players.',
-      'A custom Win32 transparent click-through window layer pairs with synced LRC parsing and local fallback caching so floating lyrics stay crisp over full-screen games, code editors, and video calls without stealing focus.'
+      'Engineered with Tauri v2 and Rust Windows GlobalSystemMediaTransportControls (SMTC) hooks to render real-time synced lyrics over any window using WS_EX_TRANSPARENT click-through rendering.',
+      'Features adaptive light themes, local JSON LRC caching, and a built-in procedural Web Audio ambient soundscape & Pomodoro focus timer—all idling under 50MB RAM.'
     ],
     coverImage:
       'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://github.com/bakayayeto',
-    githubUrl: 'https://github.com/bakayayeto',
+    liveUrl: 'https://github.com/bakayayeto/ya-yey',
+    githubUrl: 'https://github.com/bakayayeto/ya-yey',
     fallbackPalette: ['#0d1715', '#162b26', '#21ffc0'],
   },
   {
-    id: 'neural-pathfinder-visualizer',
+    id: 'snaplytics-studio-suite',
     index: '02',
-    title: 'neural pathfinder visualizer',
-    category: 'algorithms & graphics',
-    role: 'graphics & algorithms dev',
-    client: 'cs algorithms capstone',
+    title: 'snaplytics • studio analytics & kiosk suite',
+    category: 'full-stack & ml analytics',
+    role: 'full-stack & analytics engineer',
+    client: 'heigen studio • cs thesis',
     year: '2026',
-    tech_stack: ['TypeScript', 'WebGL', 'A* / Dijkstra', 'RRT*', 'GLSL'],
+    tech_stack: [
+      'Django REST',
+      'Python',
+      'XGBoost & SVD++',
+      'Electron',
+      'Expo / React Native',
+      'PostgreSQL',
+    ],
     summary:
-      'Interactive 3D graph and heuristic pathfinding sandbox comparing A*, Dijkstra, Bidirectional Search, and RRT* across procedural obstacle terrains in real time.',
+      'Multi-app studio booking, customer renewal analytics, and ML package recommendation monorepo uniting a Django REST API, Electron staff admin app, and Expo self-service kiosk.',
     description: [
-      'Built to make heuristic graph search tangible, Neural Pathfinder renders 100,000+ instanced voxel nodes and dynamic open/closed priority frontiers directly on the GPU while stepping deterministic TypeScript graph solvers at variable speeds.',
-      'Users sculpt weighted cost fields, inject diagonal clearance constraints, and inspect real-time metrics including nodes expanded, branching factor, heuristic admissibility, and path optimality.'
+      'Built for Heigen Studio as an end-to-end production monorepo: a Django 5 + Django REST Framework API backed by PostgreSQL, an Electron desktop staff suite (Chart.js KPI dashboards, customer/coupon/loyalty workflows, PDF exports, and audit logs), and an Expo React Native customer booking kiosk.',
+      'Integrates scikit-learn, XGBoost, and a scikit-surprise SVD++ collaborative package recommender for personalized returning-customer suggestions and renewal prediction, complete with one-click Windows service orchestration and Cloudflare/ngrok tunnel sharing.'
     ],
     coverImage:
       'https://images.unsplash.com/photo-1614850523296-d8c1af93d400?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://github.com/bakayayeto',
-    githubUrl: 'https://github.com/bakayayeto',
+    liveUrl: 'https://github.com/bakayayeto/Snaplytics',
+    githubUrl: 'https://github.com/bakayayeto/Snaplytics',
     fallbackPalette: ['#121216', '#22242e', '#21ffc0'],
   },
   {
