@@ -47,18 +47,25 @@ export const PROJECTS: ProjectItem[] = [
     role: 'creator • systems & ui engineer',
     client: 'open-source release',
     year: '2026',
-    tech_stack: ['Tauri v2', 'Rust', 'TypeScript', 'Windows SMTC', 'Web Audio API'],
-    summary:
-      'Transparent, click-through Windows desktop lyrics overlay and procedural ambient soundscape mixer built under 50MB RAM.',
-    description: [
-      'Engineered with Tauri v2 and Rust Windows GlobalSystemMediaTransportControls (SMTC) hooks to render real-time synced lyrics over any window using WS_EX_TRANSPARENT click-through rendering.',
-      'Features adaptive light themes, local JSON LRC caching, and a built-in procedural Web Audio ambient soundscape & Pomodoro focus timer—all idling under 50MB RAM.'
+    tech_stack: [
+      'Tauri v2',
+      'Rust',
+      'React & TypeScript',
+      'Windows SMTC',
+      'SQLite',
+      'Spotify PKCE',
     ],
-    coverImage:
-      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://github.com/bakayayeto/ya-yey',
+    summary:
+      'Ultra-lightweight (~30–50MB RAM) transparent, click-through Windows Spotify lyrics overlay with an interactive 3D living-room web showcase and signed auto-updates.',
+    description: [
+      'Engineered with Tauri v2, Rust, and Windows SMTC media-session hooks (with optional Spotify OAuth 2.0 PKCE + Windows Credential Manager fallback) to render real-time synced LRCLIB lyrics over any full-screen app using Ctrl+Shift+L click-through locking and bundled SQLite offline caching.',
+      'Includes offline Hangul/Kana/Cyrillic romanization, dual-monitor DPI-safe position memory, curated eye-friendly light themes, Ed25519 signed auto-updates, and an interactive 3D cozy living-room companion site deployed on Vercel with live GitHub Releases downloads.'
+    ],
+    coverImage: '/media/ya-yey-frontpage.png',
+    liveUrl: 'https://ya-yey.vercel.app',
     githubUrl: 'https://github.com/bakayayeto/ya-yey',
-    fallbackPalette: ['#0d1715', '#162b26', '#21ffc0'],
+    openLiveOnCardClick: true,
+    fallbackPalette: ['#1c1814', '#2e261f', '#21ffc0'],
   },
   {
     id: 'snaplytics-studio-suite',
