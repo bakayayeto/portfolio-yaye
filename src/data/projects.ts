@@ -32,8 +32,10 @@ export interface ProjectItem {
   videoLoop?: string;
   liveUrl: string;
   githubUrl: string;
-  /** Optional direct download / releases URL for desktop installers */
+  /** Optional direct download / releases URL for desktop installers or mobile APKs */
   downloadUrl?: string;
+  /** Optional custom CTA label for downloadUrl */
+  downloadLabel?: string;
   /** When true, clicking the focused 3D card opens liveUrl directly in a new tab */
   openLiveOnCardClick?: boolean;
   /** Subtle fallback palette for instant WebGL canvas placeholder while coverImage streams */
@@ -127,25 +129,34 @@ export const PROJECTS: ProjectItem[] = [
     fallbackPalette: ['#0a0a0a', '#171717', '#21ffc0'],
   },
   {
-    id: 'distributed-raft-kv',
+    id: 'cartledger-expense-tracker',
     index: '04',
-    title: 'distributed raft kv-store',
-    category: 'distributed systems',
-    role: 'backend systems engineer',
-    client: 'distributed systems lab',
-    year: '2025',
-    tech_stack: ['Go', 'gRPC', 'Raft Consensus', 'Protobuf', 'BoltDB'],
-    summary:
-      'Fault-tolerant replicated key-value store implementing Raft leader election, persistent write-ahead logs, snapshot compaction, and linearizable client reads.',
-    description: [
-      'Engineered to survive network partitions, packet drops, and sudden node crashes without losing committed writes. Each cluster replica communicates over multiplexed gRPC streams using strict term validation and heartbeat quorum leases.',
-      'Includes a deterministic chaos-testing harness simulating split-brain partitions and asymmetric latency spikes, plus an embedded telemetry UI showing live commit indices, term transitions, and log compaction snapshots.'
+    title: 'cartledger • tiktok shop, shopee & spend ledger',
+    category: 'mobile app & on-device ml',
+    role: 'creator • mobile & algorithms engineer',
+    client: 'open-source release',
+    year: '2026',
+    tech_stack: [
+      'Expo / React Native',
+      'TypeScript',
+      'SQLite & IndexedDB',
+      'Naive Bayes + TF-IDF',
+      'EWMA Forecaster',
+      'Android APK Auto-Update',
     ],
-    coverImage:
-      'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://github.com/bakayayeto',
-    githubUrl: 'https://github.com/bakayayeto',
-    fallbackPalette: ['#0a131c', '#12263a', '#38bdf8'],
+    summary:
+      'Local-first TikTok Shop, Shopee, and personal expense tracker for Android & Web featuring an on-device Naive Bayes auto-categorizer, EWMA burn-rate forecasting, Android Share Sheet ingestion, and zero-server GitHub Releases APK auto-updates.',
+    description: [
+      'Built with Expo (React Native + TypeScript) using a platform-split local-first storage architecture — WAL-mode expo-sqlite on Android and IndexedDB with localStorage fallback on Web — so every peso tracked stays completely private on-device with zero login walls or cloud subscriptions.',
+      'Powered by three on-device TypeScript algorithms: a multi-stage Shopee/TikTok Shop share-link & OpenGraph parser with CORS-safe slug fallback, a Naive Bayes + TF-IDF categorizer with Filipino/SEA e-commerce priors and online incremental learning on user recategorization, and an EWMA burn-rate budget forecaster rendered via an animated SVG budget ring and spend sparklines — plus Android Share Sheet bridging and in-app GitHub Releases APK self-updates.'
+    ],
+    coverImage: '/media/cartledger-frontpage.png',
+    liveUrl: '/cartledger/',
+    githubUrl: 'https://github.com/bakayayeto/cartledger',
+    downloadUrl: 'https://github.com/bakayayeto/cartledger/releases/latest',
+    downloadLabel: 'download android apk (.apk)',
+    openLiveOnCardClick: true,
+    fallbackPalette: ['#0a0a0a', '#141414', '#21ffc0'],
   },
   {
     id: 'realtime-sign-language-vision',

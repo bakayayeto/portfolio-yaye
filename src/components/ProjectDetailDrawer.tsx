@@ -216,7 +216,7 @@ export function ProjectDetailDrawer({
                     className="inline-flex items-center gap-2 rounded-full border border-[#21ffc0]/40 bg-[#21ffc0]/10 px-5 py-2.5 text-[14px] font-medium lowercase text-[#21ffc0] transition-colors hover:bg-[#21ffc0]/20"
                   >
                     <Download className="h-4 w-4" />
-                    <span>download installer (.exe)</span>
+                    <span>{project.downloadLabel ?? 'download installer (.exe)'}</span>
                   </a>
                 )}
               </div>
