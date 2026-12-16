@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ArrowRight, ArrowUpRight, Github, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Download, Github, X } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '../data/projects';
 import { soundEngine } from '../audio/spiralSoundEngine';
 
@@ -207,6 +207,18 @@ export function ProjectDetailDrawer({
                   <Github className="h-4 w-4" />
                   <span>github</span>
                 </a>
+                {project.downloadUrl && (
+                  <a
+                    href={project.downloadUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    onMouseEnter={() => soundEngine.playHoverBlip()}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#21ffc0]/40 bg-[#21ffc0]/10 px-5 py-2.5 text-[14px] font-medium lowercase text-[#21ffc0] transition-colors hover:bg-[#21ffc0]/20"
+                  >
+                    <Download className="h-4 w-4" />
+                    <span>download installer (.exe)</span>
+                  </a>
+                )}
               </div>
             </div>
 

@@ -32,6 +32,8 @@ export interface ProjectItem {
   videoLoop?: string;
   liveUrl: string;
   githubUrl: string;
+  /** Optional direct download / releases URL for desktop installers */
+  downloadUrl?: string;
   /** When true, clicking the focused 3D card opens liveUrl directly in a new tab */
   openLiveOnCardClick?: boolean;
   /** Subtle fallback palette for instant WebGL canvas placeholder while coverImage streams */
@@ -96,25 +98,33 @@ export const PROJECTS: ProjectItem[] = [
     fallbackPalette: ['#121216', '#1c2b36', '#21ffc0'],
   },
   {
-    id: 'mini-c-compiler-vm',
+    id: 'git-ui-time-machine',
     index: '03',
-    title: 'mini-c compiler & bytecode vm',
-    category: 'compilers & languages',
-    role: 'compiler engineer',
-    client: 'systems coursework',
-    year: '2025',
-    tech_stack: ['C++20', 'LLVM IR', 'Custom Bytecode VM', 'CMake', 'Catch2'],
-    summary:
-      'End-to-end compiler toolchain for a C-like language featuring a hand-written lexer, recursive-descent parser, SSA AST optimizer, and register/stack bytecode VM.',
-    description: [
-      'Implemented from first principles in modern C++20 without parser generators, the compiler lowers typed functions, pointers, structs, and control flow into a clean typed AST before running constant folding, dead-code elimination, and tail-call optimization passes.',
-      'Supports two interchangeable backends: a custom compact bytecode virtual machine with step-through debugger and heap mark-and-sweep GC, alongside an optional LLVM IR emitter for native machine code generation.'
+    title: 'git ui • interactive git branch time-machine',
+    category: 'desktop app & dev tooling',
+    role: 'creator • rust & ui engineer',
+    client: 'open-source release',
+    year: '2026',
+    tech_stack: [
+      'Tauri v2',
+      'Rust & git2',
+      'React & TypeScript',
+      'Canvas 2D DAG',
+      'Framer Motion',
+      'Ed25519 Auto-Update',
     ],
-    coverImage:
-      'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://github.com/bakayayeto',
-    githubUrl: 'https://github.com/bakayayeto',
-    fallbackPalette: ['#141219', '#2b1e36', '#21ffc0'],
+    summary:
+      'Interactive Git branch time-machine and tactile QoL desktop GUI built with Tauri v2 + Rust libgit2, featuring Ed25519 signed auto-updating Windows installers and a live browser sandbox.',
+    description: [
+      'Engineered with Tauri v2, Rust, and git2 (libgit2) executing DAG revwalks, unified diffs, staging, discard-to-HEAD, branching, stashes, and remote pull/push off the main thread for 60fps responsiveness — paired with an isomorphic-git + LightningFS live browser sandbox so anyone can test commits, staging, and time-scrubbing directly in the browser.',
+      'Features a high-DPI pannable/zoomable Commit DAG canvas with deterministic branch lanes, a Time-Machine scrubber with live cumulative file-hotspot heatmaps, mechanical Framer Motion rolling odometers, a fanning Branch & Stash Wallet, procedural Web Audio feedback, and Ed25519 signed Windows (.exe / .msi) auto-updating installers.'
+    ],
+    coverImage: '/media/git-ui-frontpage.png',
+    liveUrl: '/git-ui/',
+    githubUrl: 'https://github.com/bakayayeto/GIT-GUI',
+    downloadUrl: 'https://github.com/bakayayeto/GIT-GUI/releases/latest',
+    openLiveOnCardClick: true,
+    fallbackPalette: ['#0a0a0a', '#171717', '#21ffc0'],
   },
   {
     id: 'distributed-raft-kv',
@@ -201,24 +211,24 @@ export const PROJECTS: ProjectItem[] = [
     fallbackPalette: ['#141414', '#262626', '#21ffc0'],
   },
   {
-    id: 'git-graph-time-machine',
+    id: 'mini-c-compiler-vm',
     index: '08',
-    title: 'git-graph & branch time-machine',
-    category: 'developer tooling',
-    role: 'rust & wasm engineer',
-    client: 'dev-tools experiment',
-    year: '2024',
-    tech_stack: ['Rust', 'WebAssembly', 'React', 'Canvas 2D', 'TypeScript'],
+    title: 'mini-c compiler & bytecode vm',
+    category: 'compilers & languages',
+    role: 'compiler engineer',
+    client: 'systems coursework',
+    year: '2025',
+    tech_stack: ['C++20', 'LLVM IR', 'Custom Bytecode VM', 'CMake', 'Catch2'],
     summary:
-      'Interactive commit DAG visualizer and repository state replay tool powered by a Rust-compiled WebAssembly graph layout engine.',
+      'End-to-end compiler toolchain for a C-like language featuring a hand-written lexer, recursive-descent parser, SSA AST optimizer, and register/stack bytecode VM.',
     description: [
-      'Parses complex multi-branch Git histories inside a WebAssembly module built in Rust, computing topological lane assignments, merge-base ancestry highlights, and reflog transitions at 60fps for repositories with 10,000+ commits.',
-      'An interactive time-scrubber lets students and engineers step forward and backward through rebases, cherry-picks, and merge conflicts to understand Git internals visually.'
+      'Implemented from first principles in modern C++20 without parser generators, the compiler lowers typed functions, pointers, structs, and control flow into a clean typed AST before running constant folding, dead-code elimination, and tail-call optimization passes.',
+      'Supports two interchangeable backends: a custom compact bytecode virtual machine with step-through debugger and heap mark-and-sweep GC, alongside an optional LLVM IR emitter for native machine code generation.'
     ],
     coverImage:
-      'https://images.unsplash.com/photo-1604076913837-52ab5629fba9?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1400&q=85',
     liveUrl: 'https://github.com/bakayayeto',
     githubUrl: 'https://github.com/bakayayeto',
-    fallbackPalette: ['#111118', '#1f2335', '#21ffc0'],
+    fallbackPalette: ['#141219', '#2b1e36', '#21ffc0'],
   },
 ];

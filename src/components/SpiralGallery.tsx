@@ -676,7 +676,11 @@ export function SpiralGallery({ onSelectProject, isModalOpen }: SpiralGalleryPro
                 onMouseEnter={() => soundEngine.playHoverBlip()}
                 className="group inline-flex items-center gap-1.5 rounded-full border border-[#21ffc0]/60 bg-[#21ffc0]/10 px-3.5 py-1 text-[13px] font-medium lowercase text-[#21ffc0] transition-all hover:bg-[#21ffc0] hover:text-[#0a0a0a]"
               >
-                <span>visit {displayProject.liveUrl.replace(/^https?:\/\//, '')}</span>
+                <span>
+                  {displayProject.liveUrl.startsWith('/')
+                    ? 'launch live sandbox'
+                    : `visit ${displayProject.liveUrl.replace(/^https?:\/\//, '')}`}
+                </span>
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             )}
