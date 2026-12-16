@@ -1,23 +1,34 @@
 /**
  * Procedural Web Audio API Synthesizer for the 3D Spiral Portfolio.
- * - Master DynamicsCompressor + Gain output stage for punchy, distortion-free UI sounds
- * - Clearly audible, warm cozy ambient soundscape (midrange-voiced Fmaj9 lo-fi pad +
- *   normalized soft rain/vinyl bed + gentle warm chimes/raindrops) unlocked synchronously
- *   inside the user's click gesture and faded smoothly via setTargetAtTime.
+ * - Master DynamicsCompressor + Gain output stage for crisp, distortion-free UI sounds
+ * - Gentle generative felt-piano / warm Rhodes chord progression (Fmaj9 -> Em7 -> Dm9 -> Cmaj9)
+ *   with soft stereo echo and natural decay — zero continuous noise hiss or static machine drone.
  */
 
 type SoundListener = (enabled: boolean) => void;
+
+// Dreamy 4-chord lo-fi progression in C major / A minor (speaker-friendly warm midrange)
+const AMBIENT_CHORDS: number[][] = [
+  [174.61, 220.0, 261.63, 329.63, 392.0], // Fmaj9 (F3, A3, C4, E4, G4)
+  [164.81, 196.0, 246.94, 293.66, 392.0], // Em7   (E3, G3, B3, D4, G4)
+  [146.83, 220.0, 261.63, 329.63, 349.23], // Dm9   (D3, A3, C4, E4, F4)
+  [130.81, 196.0, 246.94, 293.66, 329.63], // Cmaj9 (C3, G3, B3, D4, E4)
+];
+
+const MELODY_NOTES = [523.25, 587.33, 659.25, 783.99, 880.0]; // C5, D5, E5, G5, A5
 
 class SpiralSoundEngine {
   private ctx: AudioContext | null = null;
   private masterInput: DynamicsCompressorNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
 
-  // Cozy ambient soundscape nodes
+  // Gentle musical ambience bus (warm stereo echo + fade bus — zero continuous noise/drone)
   private ambienceGain: GainNode | null = null;
+  private ambienceInput: GainNode | null = null;
   private ambienceInitialized = false;
-  private raindropTimer: number | null = null;
-  private chimeTimer: number | null = null;
+  private chordTimer: number | null = null;
+  private melodyTimer: number | null = null;
+  private chordStep = 0;
 
   private isSoundEnabled = false;
   private lastDetentTime = 0;
@@ -66,322 +77,226 @@ class SpiralSoundEngine {
   }
 
   /**
-   * Initializes the warm, clearly audible cozy ambient soundscape:
-   * - Speaker-friendly Fmaj9 warm lo-fi pad (F2 warmth + F3/A3/C4/E4/G4 detuned voices)
-   *   routed through an 820Hz warm low-pass filter with 0.08Hz LFO breathing
-   * - Peak-normalized 4-second procedural pink/brown rain & vinyl warmth bed
-   *   shaped through 160Hz HPF -> 1250Hz LPF so it stays cozy and unmistakably audible
-   *   on both headphones and laptop speakers.
+   * Initializes a clean dry + soft stereo delay ambience bus.
+   * No oscillators or noise run continuously — sound only blooms gently
+   * from decaying felt-piano chords and airy melodic notes.
    */
-  private ensureAmbience(): void {
+  private ensureAmbienceBus(): void {
     if (this.ambienceInitialized) return;
     const graph = this.ensureGraph();
     if (!graph) return;
     const { ctx, out } = graph;
     const now = ctx.currentTime;
 
-    // Master ambience fade bus (starts near zero for pop-free fade-in)
     const ambienceGain = ctx.createGain();
     ambienceGain.gain.setValueAtTime(0.0001, now);
     ambienceGain.connect(out);
+
+    const ambienceInput = ctx.createGain();
+    ambienceInput.gain.setValueAtTime(1.0, now);
+
+    // Direct dry path
+    ambienceInput.connect(ambienceGain);
+
+    // Subtle warm ping-pong / stereo ambient echo for spaciousness
+    const delayL = ctx.createDelay(1.0);
+    delayL.delayTime.setValueAtTime(0.38, now);
+    const delayR = ctx.createDelay(1.0);
+    delayR.delayTime.setValueAtTime(0.54, now);
+
+    const echoFilter = ctx.createBiquadFilter();
+    echoFilter.type = 'lowpass';
+    echoFilter.frequency.setValueAtTime(950, now);
+
+    const feedbackL = ctx.createGain();
+    feedbackL.gain.setValueAtTime(0.26, now);
+    const feedbackR = ctx.createGain();
+    feedbackR.gain.setValueAtTime(0.24, now);
+
+    const wetGain = ctx.createGain();
+    wetGain.gain.setValueAtTime(0.32, now);
+
+    ambienceInput.connect(echoFilter);
+    echoFilter.connect(delayL);
+    echoFilter.connect(delayR);
+
+    delayL.connect(feedbackL);
+    feedbackL.connect(delayR);
+
+    delayR.connect(feedbackR);
+    feedbackR.connect(delayL);
+
+    if (typeof ctx.createStereoPanner === 'function') {
+      const panL = ctx.createStereoPanner();
+      panL.pan.setValueAtTime(-0.45, now);
+      const panR = ctx.createStereoPanner();
+      panR.pan.setValueAtTime(0.45, now);
+
+      delayL.connect(panL);
+      delayR.connect(panR);
+      panL.connect(wetGain);
+      panR.connect(wetGain);
+    } else {
+      delayL.connect(wetGain);
+      delayR.connect(wetGain);
+    }
+
+    wetGain.connect(ambienceGain);
+
     this.ambienceGain = ambienceGain;
-
-    // --- 1. Warm Lo-Fi Fmaj9 Pad (Audible on both headphones and laptop speakers) ---
-    const padFilter = ctx.createBiquadFilter();
-    padFilter.type = 'lowpass';
-    padFilter.frequency.setValueAtTime(820, now);
-    padFilter.Q.setValueAtTime(0.75, now);
-
-    // Slow 0.08Hz LFO gently breathing the pad filter cutoff (820Hz +/- 220Hz)
-    const lfo = ctx.createOscillator();
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(0.08, now);
-    const lfoDepth = ctx.createGain();
-    lfoDepth.gain.setValueAtTime(220, now);
-    lfo.connect(lfoDepth);
-    lfoDepth.connect(padFilter.frequency);
-    lfo.start(now);
-
-    const padBus = ctx.createGain();
-    padBus.gain.setValueAtTime(0.58, now);
-    padFilter.connect(padBus);
-    padBus.connect(ambienceGain);
-
-    // Lush Fmaj9 voicing across warm bass + clear midrange
-    const chordVoices: Array<{
-      freq: number;
-      type: OscillatorType;
-      detune: number;
-      gain: number;
-    }> = [
-      { freq: 87.31, type: 'sine', detune: -2, gain: 0.22 }, // F2 sub warmth
-      { freq: 174.61, type: 'triangle', detune: 3, gain: 0.24 }, // F3 root
-      { freq: 220.0, type: 'sine', detune: -4, gain: 0.2 }, // A3 major 3rd
-      { freq: 261.63, type: 'triangle', detune: 2.5, gain: 0.18 }, // C4 5th
-      { freq: 329.63, type: 'sine', detune: -3, gain: 0.16 }, // E4 major 7th
-      { freq: 392.0, type: 'sine', detune: 4, gain: 0.14 }, // G4 warm 9th
-    ];
-
-    chordVoices.forEach(({ freq, type, detune, gain }) => {
-      const osc = ctx.createOscillator();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      osc.detune.setValueAtTime(detune, now);
-
-      const vGain = ctx.createGain();
-      vGain.gain.setValueAtTime(gain, now);
-
-      osc.connect(vGain);
-      vGain.connect(padFilter);
-      osc.start(now);
-    });
-
-    // --- 2. Peak-Normalized Cozy Rain & Warm Tape Texture Bed ---
-    const rainLength = Math.floor(ctx.sampleRate * 4);
-    const rainBuffer = ctx.createBuffer(1, rainLength, ctx.sampleRate);
-    const rainData = rainBuffer.getChannelData(0);
-
-    let b0 = 0;
-    let b1 = 0;
-    let b2 = 0;
-    let b3 = 0;
-    let b4 = 0;
-    let b5 = 0;
-    let b6 = 0;
-    let lastBrown = 0;
-    let peak = 0.001;
-
-    for (let i = 0; i < rainLength; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.969 * b2 + white * 0.153852;
-      b3 = 0.8665 * b3 + white * 0.3104856;
-      b4 = 0.55 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.016898;
-      const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
-      b6 = white * 0.115926;
-
-      lastBrown = (lastBrown + 0.035 * white) / 1.035;
-      const sample = pink * 0.72 + lastBrown * 0.55;
-      rainData[i] = sample;
-      const abs = Math.abs(sample);
-      if (abs > peak) peak = abs;
-    }
-
-    // Normalize buffer to peak 0.75 so rain bed has predictable, warm loudness
-    const normScale = 0.75 / peak;
-    for (let i = 0; i < rainLength; i++) {
-      rainData[i] *= normScale;
-    }
-
-    // Seamless crossfade across loop boundary
-    const fadeSamples = Math.floor(ctx.sampleRate * 0.1);
-    for (let i = 0; i < fadeSamples; i++) {
-      const w = i / fadeSamples;
-      const tailIdx = rainLength - fadeSamples + i;
-      rainData[i] = rainData[i] * w + rainData[tailIdx] * (1 - w);
-    }
-
-    const rainSource = ctx.createBufferSource();
-    rainSource.buffer = rainBuffer;
-    rainSource.loop = true;
-
-    const rainHighPass = ctx.createBiquadFilter();
-    rainHighPass.type = 'highpass';
-    rainHighPass.frequency.setValueAtTime(160, now);
-
-    const rainLowPass = ctx.createBiquadFilter();
-    rainLowPass.type = 'lowpass';
-    rainLowPass.frequency.setValueAtTime(1250, now);
-    rainLowPass.Q.setValueAtTime(0.55, now);
-
-    const rainGain = ctx.createGain();
-    rainGain.gain.setValueAtTime(0.36, now);
-
-    rainSource.connect(rainHighPass);
-    rainHighPass.connect(rainLowPass);
-    rainLowPass.connect(rainGain);
-    rainGain.connect(ambienceGain);
-    rainSource.start(now);
-
+    this.ambienceInput = ambienceInput;
     this.ambienceInitialized = true;
   }
 
   /**
-   * Triggers gentle organic raindrops & vinyl warmth impulses while ambience is active.
+   * Plays a single soft felt-piano / warm Rhodes note with natural attack & decay.
    */
-  private startAmbientDetails(): void {
-    if (typeof window === 'undefined') return;
-
-    if (this.raindropTimer === null) {
-      const scheduleRaindrop = () => {
-        if (!this.isSoundEnabled) {
-          this.raindropTimer = null;
-          return;
-        }
-        const delayMs = 450 + Math.random() * 1100;
-        this.raindropTimer = window.setTimeout(() => {
-          this.raindropTimer = null;
-          if (!this.isSoundEnabled) return;
-          this.triggerCozyMicroImpulse();
-          scheduleRaindrop();
-        }, delayMs);
-      };
-      scheduleRaindrop();
-    }
-
-    if (this.chimeTimer === null) {
-      const scheduleChime = () => {
-        if (!this.isSoundEnabled) {
-          this.chimeTimer = null;
-          return;
-        }
-        const delayMs = 2600 + Math.random() * 3400;
-        this.chimeTimer = window.setTimeout(() => {
-          this.chimeTimer = null;
-          if (!this.isSoundEnabled) return;
-          this.triggerWarmRhodesNote();
-          scheduleChime();
-        }, delayMs);
-      };
-      scheduleChime();
-    }
-  }
-
-  private stopAmbientDetails(): void {
-    if (this.raindropTimer !== null) {
-      window.clearTimeout(this.raindropTimer);
-      this.raindropTimer = null;
-    }
-    if (this.chimeTimer !== null) {
-      window.clearTimeout(this.chimeTimer);
-      this.chimeTimer = null;
-    }
-  }
-
-  private triggerCozyMicroImpulse(): void {
-    if (!this.isSoundEnabled || !this.ctx || !this.ambienceGain) return;
+  private playSoftKey(
+    freq: number,
+    startOffset: number,
+    peakGain: number,
+    duration: number
+  ): void {
+    if (!this.ctx || !this.ambienceInput) return;
     if (this.ctx.state !== 'running') return;
 
     const ctx = this.ctx;
-    const now = ctx.currentTime;
-
-    if (Math.random() < 0.55 && this.noiseBuffer) {
-      // Subtle vinyl warmth micro-crackle
-      const src = ctx.createBufferSource();
-      src.buffer = this.noiseBuffer;
-
-      const bp = ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(1600 + Math.random() * 1400, now);
-      bp.Q.setValueAtTime(2.6, now);
-
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.18 + Math.random() * 0.14, now);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
-
-      src.connect(bp);
-      bp.connect(g);
-      g.connect(this.ambienceGain);
-
-      src.start(now);
-      src.stop(now + 0.02);
-    } else {
-      // Soft cozy raindrop tap
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      const baseFreq = 620 + Math.random() * 480;
-      osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.32, now + 0.05);
-
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.2, now + 0.007);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
-
-      osc.connect(g);
-      g.connect(this.ambienceGain);
-      osc.start(now);
-      osc.stop(now + 0.085);
-    }
-  }
-
-  /**
-   * Occasional gentle lo-fi Rhodes bell note from the Fmaj9 pentatonic scale
-   * to keep the cozy ambient soundscape alive and melodic.
-   */
-  private triggerWarmRhodesNote(): void {
-    if (!this.isSoundEnabled || !this.ctx || !this.ambienceGain) return;
-    if (this.ctx.state !== 'running') return;
-
-    const ctx = this.ctx;
-    const now = ctx.currentTime;
-    const notes = [349.23, 392.0, 440.0, 523.25, 659.25, 783.99]; // F4, G4, A4, C5, E5, G5
-    const freq = notes[Math.floor(Math.random() * notes.length)];
+    const t0 = ctx.currentTime + startOffset;
 
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(1450, now);
-    lp.frequency.exponentialRampToValueAtTime(480, now + 1.4);
+    lp.frequency.setValueAtTime(1150, t0);
+    lp.frequency.exponentialRampToValueAtTime(340, t0 + duration);
+    lp.Q.setValueAtTime(0.6, t0);
 
     const env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(0.22, now + 0.04);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + 1.65);
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(peakGain, t0 + 0.14);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
 
     lp.connect(env);
-    env.connect(this.ambienceGain);
+    env.connect(this.ambienceInput);
 
+    // Pure warm fundamental
     const osc = ctx.createOscillator();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.setValueAtTime(freq, t0);
 
+    // Delicate octave warmth overtone (fades faster like felt hammer)
     const overtone = ctx.createOscillator();
     overtone.type = 'triangle';
-    overtone.frequency.setValueAtTime(freq * 2, now);
+    overtone.frequency.setValueAtTime(freq * 2, t0);
 
-    const overtoneGain = ctx.createGain();
-    overtoneGain.gain.setValueAtTime(0.18, now);
+    const overtoneEnv = ctx.createGain();
+    overtoneEnv.gain.setValueAtTime(0.0001, t0);
+    overtoneEnv.gain.linearRampToValueAtTime(0.09, t0 + 0.05);
+    overtoneEnv.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.min(duration * 0.45, 1.4));
 
     osc.connect(lp);
-    overtone.connect(overtoneGain);
-    overtoneGain.connect(lp);
+    overtone.connect(overtoneEnv);
+    overtoneEnv.connect(lp);
 
-    osc.start(now);
-    overtone.start(now);
-    osc.stop(now + 1.7);
-    overtone.stop(now + 1.7);
+    osc.start(t0);
+    overtone.start(t0);
+    osc.stop(t0 + duration + 0.05);
+    overtone.stop(t0 + duration + 0.05);
   }
 
   /**
-   * Smoothly fades the cozy ambience in (~1.2s) or out (~0.4s) using setTargetAtTime
-   * so mute/unmute transitions have zero pops.
+   * Gently rolls the next chord in the progression (slow rolled piano voicing).
+   */
+  private triggerNextChord(): void {
+    if (!this.isSoundEnabled) return;
+    const chord = AMBIENT_CHORDS[this.chordStep % AMBIENT_CHORDS.length];
+    this.chordStep = (this.chordStep + 1) % AMBIENT_CHORDS.length;
+
+    chord.forEach((freq, idx) => {
+      const strumDelay = idx * 0.14;
+      const gain = idx === 0 ? 0.16 : 0.115;
+      this.playSoftKey(freq, strumDelay, gain, 4.4);
+    });
+  }
+
+  private startAmbientMusic(): void {
+    if (typeof window === 'undefined') return;
+
+    if (this.chordTimer === null) {
+      // Trigger first gentle chord shortly after entry chime settles
+      this.chordTimer = window.setTimeout(() => {
+        this.chordTimer = null;
+        if (!this.isSoundEnabled) return;
+        this.triggerNextChord();
+
+        const loopChords = () => {
+          if (!this.isSoundEnabled) {
+            this.chordTimer = null;
+            return;
+          }
+          this.chordTimer = window.setTimeout(() => {
+            this.chordTimer = null;
+            if (!this.isSoundEnabled) return;
+            this.triggerNextChord();
+            loopChords();
+          }, 5200);
+        };
+        loopChords();
+      }, 450);
+    }
+
+    if (this.melodyTimer === null) {
+      const loopMelody = () => {
+        if (!this.isSoundEnabled) {
+          this.melodyTimer = null;
+          return;
+        }
+        const delayMs = 2600 + Math.random() * 2800;
+        this.melodyTimer = window.setTimeout(() => {
+          this.melodyTimer = null;
+          if (!this.isSoundEnabled) return;
+          const note = MELODY_NOTES[Math.floor(Math.random() * MELODY_NOTES.length)];
+          this.playSoftKey(note, 0, 0.095, 2.6);
+          loopMelody();
+        }, delayMs);
+      };
+      loopMelody();
+    }
+  }
+
+  private stopAmbientMusic(): void {
+    if (this.chordTimer !== null) {
+      window.clearTimeout(this.chordTimer);
+      this.chordTimer = null;
+    }
+    if (this.melodyTimer !== null) {
+      window.clearTimeout(this.melodyTimer);
+      this.melodyTimer = null;
+    }
+  }
+
+  /**
+   * Smoothly fades the musical ambience bus in (~1.0s) or out (~0.35s) via setTargetAtTime.
    */
   private syncAmbienceEnvelope(enabled: boolean): void {
     if (enabled) {
-      this.ensureAmbience();
+      this.ensureAmbienceBus();
       if (this.ctx && this.ambienceGain) {
         const now = this.ctx.currentTime;
         this.ambienceGain.gain.cancelScheduledValues(now);
-        // timeConstant 0.38s -> smooth ~1.15s fade-in to warm, clearly audible level (0.36)
-        this.ambienceGain.gain.setTargetAtTime(0.36, now, 0.38);
+        this.ambienceGain.gain.setTargetAtTime(0.32, now, 0.32);
       }
-      this.startAmbientDetails();
+      this.startAmbientMusic();
     } else {
-      this.stopAmbientDetails();
+      this.stopAmbientMusic();
       if (this.ctx && this.ambienceGain) {
         const now = this.ctx.currentTime;
         this.ambienceGain.gain.cancelScheduledValues(now);
-        // timeConstant 0.13s -> fades cleanly over ~0.4s
-        this.ambienceGain.gain.setTargetAtTime(0.0001, now, 0.13);
+        this.ambienceGain.gain.setTargetAtTime(0.0001, now, 0.12);
       }
     }
   }
 
   /**
-   * Safely resumes a suspended AudioContext on any pointer/wheel/key gesture
-   * and ensures ambience stays engaged whenever sound is enabled.
+   * Safely resumes a suspended AudioContext on any pointer/wheel/key gesture.
    */
   public async resume(): Promise<void> {
     if (!this.isSoundEnabled) return;
@@ -414,10 +329,6 @@ class SpiralSoundEngine {
     this.listeners.forEach((listener) => listener(this.isSoundEnabled));
   }
 
-  /**
-   * Unlocks Web Audio synchronously inside the user's click handler so Chrome/Safari
-   * never block ambience playback behind an async microtask boundary.
-   */
   public unlock(enableSound: boolean): void {
     this.isSoundEnabled = enableSound;
     if (enableSound) {
@@ -473,7 +384,7 @@ class SpiralSoundEngine {
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(0.45, now + 0.025);
+    env.gain.linearRampToValueAtTime(0.42, now + 0.025);
     env.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
 
     filter.connect(env);
