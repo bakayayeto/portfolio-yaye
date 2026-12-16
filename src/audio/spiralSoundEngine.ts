@@ -1,8 +1,9 @@
 /**
  * Procedural Web Audio API Synthesizer for the 3D Spiral Portfolio.
  * - Master DynamicsCompressor + Gain output stage for punchy, distortion-free UI sounds
- * - Warm cozy ambient background soundscape (Fmaj9 lo-fi pad + pink/brown rain texture)
- *   that fades in/out smoothly with zero pops via setTargetAtTime.
+ * - Clearly audible, warm cozy ambient soundscape (midrange-voiced Fmaj9 lo-fi pad +
+ *   normalized soft rain/vinyl bed + gentle warm chimes/raindrops) unlocked synchronously
+ *   inside the user's click gesture and faded smoothly via setTargetAtTime.
  */
 
 type SoundListener = (enabled: boolean) => void;
@@ -16,6 +17,7 @@ class SpiralSoundEngine {
   private ambienceGain: GainNode | null = null;
   private ambienceInitialized = false;
   private raindropTimer: number | null = null;
+  private chimeTimer: number | null = null;
 
   private isSoundEnabled = false;
   private lastDetentTime = 0;
@@ -33,14 +35,14 @@ class SpiralSoundEngine {
 
       const ctx = new AudioCtx();
       const compressor = ctx.createDynamicsCompressor();
-      compressor.threshold.setValueAtTime(-18, ctx.currentTime);
-      compressor.knee.setValueAtTime(12, ctx.currentTime);
-      compressor.ratio.setValueAtTime(4, ctx.currentTime);
-      compressor.attack.setValueAtTime(0.003, ctx.currentTime);
-      compressor.release.setValueAtTime(0.15, ctx.currentTime);
+      compressor.threshold.setValueAtTime(-12, ctx.currentTime);
+      compressor.knee.setValueAtTime(14, ctx.currentTime);
+      compressor.ratio.setValueAtTime(3.2, ctx.currentTime);
+      compressor.attack.setValueAtTime(0.004, ctx.currentTime);
+      compressor.release.setValueAtTime(0.18, ctx.currentTime);
 
       const masterGain = ctx.createGain();
-      masterGain.gain.setValueAtTime(0.9, ctx.currentTime);
+      masterGain.gain.setValueAtTime(0.95, ctx.currentTime);
 
       compressor.connect(masterGain);
       masterGain.connect(ctx.destination);
@@ -64,9 +66,12 @@ class SpiralSoundEngine {
   }
 
   /**
-   * Lazily initializes the warm cozy ambient background soundscape:
-   * - Fmaj9 warm lo-fi pad routed through a 420Hz low-pass filter with 0.08Hz LFO breathing
-   * - Seamless 4-second procedural pink/brown noise bed filtered at 650Hz (soft rain / vinyl warmth)
+   * Initializes the warm, clearly audible cozy ambient soundscape:
+   * - Speaker-friendly Fmaj9 warm lo-fi pad (F2 warmth + F3/A3/C4/E4/G4 detuned voices)
+   *   routed through an 820Hz warm low-pass filter with 0.08Hz LFO breathing
+   * - Peak-normalized 4-second procedural pink/brown rain & vinyl warmth bed
+   *   shaped through 160Hz HPF -> 1250Hz LPF so it stays cozy and unmistakably audible
+   *   on both headphones and laptop speakers.
    */
   private ensureAmbience(): void {
     if (this.ambienceInitialized) return;
@@ -75,45 +80,46 @@ class SpiralSoundEngine {
     const { ctx, out } = graph;
     const now = ctx.currentTime;
 
-    // Master ambience fade bus (starts silent for pop-free fade-in)
+    // Master ambience fade bus (starts near zero for pop-free fade-in)
     const ambienceGain = ctx.createGain();
     ambienceGain.gain.setValueAtTime(0.0001, now);
     ambienceGain.connect(out);
     this.ambienceGain = ambienceGain;
 
-    // --- 1. Warm Lo-Fi Fmaj9 Pad ---
+    // --- 1. Warm Lo-Fi Fmaj9 Pad (Audible on both headphones and laptop speakers) ---
     const padFilter = ctx.createBiquadFilter();
     padFilter.type = 'lowpass';
-    padFilter.frequency.setValueAtTime(420, now);
-    padFilter.Q.setValueAtTime(0.85, now);
+    padFilter.frequency.setValueAtTime(820, now);
+    padFilter.Q.setValueAtTime(0.75, now);
 
-    // Slow 0.08Hz LFO gently breathing the pad filter cutoff (420Hz +/- 105Hz)
+    // Slow 0.08Hz LFO gently breathing the pad filter cutoff (820Hz +/- 220Hz)
     const lfo = ctx.createOscillator();
     lfo.type = 'sine';
     lfo.frequency.setValueAtTime(0.08, now);
     const lfoDepth = ctx.createGain();
-    lfoDepth.gain.setValueAtTime(105, now);
+    lfoDepth.gain.setValueAtTime(220, now);
     lfo.connect(lfoDepth);
     lfoDepth.connect(padFilter.frequency);
     lfo.start(now);
 
     const padBus = ctx.createGain();
-    padBus.gain.setValueAtTime(0.68, now);
+    padBus.gain.setValueAtTime(0.58, now);
     padFilter.connect(padBus);
     padBus.connect(ambienceGain);
 
-    // Warm Fmaj9 voicing: F2, C3, E3, G3, A3 with gentle analog detune
+    // Lush Fmaj9 voicing across warm bass + clear midrange
     const chordVoices: Array<{
       freq: number;
       type: OscillatorType;
       detune: number;
       gain: number;
     }> = [
-      { freq: 87.31, type: 'sine', detune: -2, gain: 0.28 },
-      { freq: 130.81, type: 'triangle', detune: 3, gain: 0.16 },
-      { freq: 164.81, type: 'sine', detune: -4, gain: 0.18 },
-      { freq: 196.0, type: 'sine', detune: 2.5, gain: 0.16 },
-      { freq: 220.0, type: 'triangle', detune: -3, gain: 0.12 },
+      { freq: 87.31, type: 'sine', detune: -2, gain: 0.22 }, // F2 sub warmth
+      { freq: 174.61, type: 'triangle', detune: 3, gain: 0.24 }, // F3 root
+      { freq: 220.0, type: 'sine', detune: -4, gain: 0.2 }, // A3 major 3rd
+      { freq: 261.63, type: 'triangle', detune: 2.5, gain: 0.18 }, // C4 5th
+      { freq: 329.63, type: 'sine', detune: -3, gain: 0.16 }, // E4 major 7th
+      { freq: 392.0, type: 'sine', detune: 4, gain: 0.14 }, // G4 warm 9th
     ];
 
     chordVoices.forEach(({ freq, type, detune, gain }) => {
@@ -130,12 +136,11 @@ class SpiralSoundEngine {
       osc.start(now);
     });
 
-    // --- 2. Cozy Pink/Brown Rain & Tape Texture Bed ---
+    // --- 2. Peak-Normalized Cozy Rain & Warm Tape Texture Bed ---
     const rainLength = Math.floor(ctx.sampleRate * 4);
     const rainBuffer = ctx.createBuffer(1, rainLength, ctx.sampleRate);
     const rainData = rainBuffer.getChannelData(0);
 
-    // Paul Kellet pink noise blended with brown low-frequency smoothing
     let b0 = 0;
     let b1 = 0;
     let b2 = 0;
@@ -144,24 +149,34 @@ class SpiralSoundEngine {
     let b5 = 0;
     let b6 = 0;
     let lastBrown = 0;
+    let peak = 0.001;
 
     for (let i = 0; i < rainLength; i++) {
       const white = Math.random() * 2 - 1;
       b0 = 0.99886 * b0 + white * 0.0555179;
       b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.96900 * b2 + white * 0.1538520;
-      b3 = 0.86650 * b3 + white * 0.3104856;
-      b4 = 0.55000 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.0168980;
+      b2 = 0.969 * b2 + white * 0.153852;
+      b3 = 0.8665 * b3 + white * 0.3104856;
+      b4 = 0.55 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.016898;
       const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
       b6 = white * 0.115926;
 
-      lastBrown = (lastBrown + 0.03 * white) / 1.03;
-      rainData[i] = pink * 0.65 + lastBrown * 0.9;
+      lastBrown = (lastBrown + 0.035 * white) / 1.035;
+      const sample = pink * 0.72 + lastBrown * 0.55;
+      rainData[i] = sample;
+      const abs = Math.abs(sample);
+      if (abs > peak) peak = abs;
     }
 
-    // Gentle crossfade on buffer edges so the 4s loop has zero seam click
-    const fadeSamples = Math.floor(ctx.sampleRate * 0.08);
+    // Normalize buffer to peak 0.75 so rain bed has predictable, warm loudness
+    const normScale = 0.75 / peak;
+    for (let i = 0; i < rainLength; i++) {
+      rainData[i] *= normScale;
+    }
+
+    // Seamless crossfade across loop boundary
+    const fadeSamples = Math.floor(ctx.sampleRate * 0.1);
     for (let i = 0; i < fadeSamples; i++) {
       const w = i / fadeSamples;
       const tailIdx = rainLength - fadeSamples + i;
@@ -172,16 +187,21 @@ class SpiralSoundEngine {
     rainSource.buffer = rainBuffer;
     rainSource.loop = true;
 
-    const rainFilter = ctx.createBiquadFilter();
-    rainFilter.type = 'lowpass';
-    rainFilter.frequency.setValueAtTime(650, now);
-    rainFilter.Q.setValueAtTime(0.55, now);
+    const rainHighPass = ctx.createBiquadFilter();
+    rainHighPass.type = 'highpass';
+    rainHighPass.frequency.setValueAtTime(160, now);
+
+    const rainLowPass = ctx.createBiquadFilter();
+    rainLowPass.type = 'lowpass';
+    rainLowPass.frequency.setValueAtTime(1250, now);
+    rainLowPass.Q.setValueAtTime(0.55, now);
 
     const rainGain = ctx.createGain();
-    rainGain.gain.setValueAtTime(0.46, now);
+    rainGain.gain.setValueAtTime(0.36, now);
 
-    rainSource.connect(rainFilter);
-    rainFilter.connect(rainGain);
+    rainSource.connect(rainHighPass);
+    rainHighPass.connect(rainLowPass);
+    rainLowPass.connect(rainGain);
     rainGain.connect(ambienceGain);
     rainSource.start(now);
 
@@ -189,32 +209,54 @@ class SpiralSoundEngine {
   }
 
   /**
-   * Triggers subtle organic raindrop / vinyl micro-impulses while ambience is active.
+   * Triggers gentle organic raindrops & vinyl warmth impulses while ambience is active.
    */
-  private startRaindropLoop(): void {
-    if (typeof window === 'undefined' || this.raindropTimer !== null) return;
+  private startAmbientDetails(): void {
+    if (typeof window === 'undefined') return;
 
-    const scheduleNext = () => {
-      if (!this.isSoundEnabled) {
-        this.raindropTimer = null;
-        return;
-      }
-      const delayMs = 420 + Math.random() * 1150;
-      this.raindropTimer = window.setTimeout(() => {
-        this.raindropTimer = null;
-        if (!this.isSoundEnabled) return;
-        this.triggerCozyMicroImpulse();
-        scheduleNext();
-      }, delayMs);
-    };
+    if (this.raindropTimer === null) {
+      const scheduleRaindrop = () => {
+        if (!this.isSoundEnabled) {
+          this.raindropTimer = null;
+          return;
+        }
+        const delayMs = 450 + Math.random() * 1100;
+        this.raindropTimer = window.setTimeout(() => {
+          this.raindropTimer = null;
+          if (!this.isSoundEnabled) return;
+          this.triggerCozyMicroImpulse();
+          scheduleRaindrop();
+        }, delayMs);
+      };
+      scheduleRaindrop();
+    }
 
-    scheduleNext();
+    if (this.chimeTimer === null) {
+      const scheduleChime = () => {
+        if (!this.isSoundEnabled) {
+          this.chimeTimer = null;
+          return;
+        }
+        const delayMs = 2600 + Math.random() * 3400;
+        this.chimeTimer = window.setTimeout(() => {
+          this.chimeTimer = null;
+          if (!this.isSoundEnabled) return;
+          this.triggerWarmRhodesNote();
+          scheduleChime();
+        }, delayMs);
+      };
+      scheduleChime();
+    }
   }
 
-  private stopRaindropLoop(): void {
+  private stopAmbientDetails(): void {
     if (this.raindropTimer !== null) {
       window.clearTimeout(this.raindropTimer);
       this.raindropTimer = null;
+    }
+    if (this.chimeTimer !== null) {
+      window.clearTimeout(this.chimeTimer);
+      this.chimeTimer = null;
     }
   }
 
@@ -225,44 +267,91 @@ class SpiralSoundEngine {
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
-    if (Math.random() < 0.6 && this.noiseBuffer) {
-      // Soft vinyl warmth micro-crackle
+    if (Math.random() < 0.55 && this.noiseBuffer) {
+      // Subtle vinyl warmth micro-crackle
       const src = ctx.createBufferSource();
       src.buffer = this.noiseBuffer;
 
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(1400 + Math.random() * 1200, now);
-      bp.Q.setValueAtTime(3.0, now);
+      bp.frequency.setValueAtTime(1600 + Math.random() * 1400, now);
+      bp.Q.setValueAtTime(2.6, now);
 
       const g = ctx.createGain();
-      g.gain.setValueAtTime(0.06 + Math.random() * 0.08, now);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
+      g.gain.setValueAtTime(0.18 + Math.random() * 0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
 
       src.connect(bp);
       bp.connect(g);
       g.connect(this.ambienceGain);
 
       src.start(now);
-      src.stop(now + 0.016);
+      src.stop(now + 0.02);
     } else {
-      // Ultra-soft resonant raindrop tap
+      // Soft cozy raindrop tap
       const osc = ctx.createOscillator();
       osc.type = 'sine';
-      const baseFreq = 540 + Math.random() * 420;
+      const baseFreq = 620 + Math.random() * 480;
       osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.38, now + 0.045);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.32, now + 0.05);
 
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.085, now + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+      g.gain.linearRampToValueAtTime(0.2, now + 0.007);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
 
       osc.connect(g);
       g.connect(this.ambienceGain);
       osc.start(now);
-      osc.stop(now + 0.075);
+      osc.stop(now + 0.085);
     }
+  }
+
+  /**
+   * Occasional gentle lo-fi Rhodes bell note from the Fmaj9 pentatonic scale
+   * to keep the cozy ambient soundscape alive and melodic.
+   */
+  private triggerWarmRhodesNote(): void {
+    if (!this.isSoundEnabled || !this.ctx || !this.ambienceGain) return;
+    if (this.ctx.state !== 'running') return;
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const notes = [349.23, 392.0, 440.0, 523.25, 659.25, 783.99]; // F4, G4, A4, C5, E5, G5
+    const freq = notes[Math.floor(Math.random() * notes.length)];
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1450, now);
+    lp.frequency.exponentialRampToValueAtTime(480, now + 1.4);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.22, now + 0.04);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 1.65);
+
+    lp.connect(env);
+    env.connect(this.ambienceGain);
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    const overtone = ctx.createOscillator();
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, now);
+
+    const overtoneGain = ctx.createGain();
+    overtoneGain.gain.setValueAtTime(0.18, now);
+
+    osc.connect(lp);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(lp);
+
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + 1.7);
+    overtone.stop(now + 1.7);
   }
 
   /**
@@ -275,12 +364,12 @@ class SpiralSoundEngine {
       if (this.ctx && this.ambienceGain) {
         const now = this.ctx.currentTime;
         this.ambienceGain.gain.cancelScheduledValues(now);
-        // timeConstant 0.4s -> reaches ~95% in 1.2s at cozy gain 0.11
-        this.ambienceGain.gain.setTargetAtTime(0.11, now, 0.4);
+        // timeConstant 0.38s -> smooth ~1.15s fade-in to warm, clearly audible level (0.36)
+        this.ambienceGain.gain.setTargetAtTime(0.36, now, 0.38);
       }
-      this.startRaindropLoop();
+      this.startAmbientDetails();
     } else {
-      this.stopRaindropLoop();
+      this.stopAmbientDetails();
       if (this.ctx && this.ambienceGain) {
         const now = this.ctx.currentTime;
         this.ambienceGain.gain.cancelScheduledValues(now);
@@ -291,7 +380,8 @@ class SpiralSoundEngine {
   }
 
   /**
-   * Safely resumes a suspended AudioContext on any pointer/wheel/key gesture.
+   * Safely resumes a suspended AudioContext on any pointer/wheel/key gesture
+   * and ensures ambience stays engaged whenever sound is enabled.
    */
   public async resume(): Promise<void> {
     if (!this.isSoundEnabled) return;
@@ -303,6 +393,9 @@ class SpiralSoundEngine {
       } catch {
         // Ignore browser autoplay guard rejections prior to gesture
       }
+    }
+    if (!this.ambienceInitialized) {
+      this.syncAmbienceEnvelope(true);
     }
   }
 
@@ -321,14 +414,19 @@ class SpiralSoundEngine {
     this.listeners.forEach((listener) => listener(this.isSoundEnabled));
   }
 
+  /**
+   * Unlocks Web Audio synchronously inside the user's click handler so Chrome/Safari
+   * never block ambience playback behind an async microtask boundary.
+   */
   public unlock(enableSound: boolean): void {
     this.isSoundEnabled = enableSound;
     if (enableSound) {
-      this.ensureGraph();
-      void this.resume().then(() => {
-        this.syncAmbienceEnvelope(true);
-        this.playEntryChime();
-      });
+      const graph = this.ensureGraph();
+      if (graph && graph.ctx.state === 'suspended') {
+        void graph.ctx.resume().catch(() => {});
+      }
+      this.syncAmbienceEnvelope(true);
+      this.playEntryChime();
     } else {
       this.syncAmbienceEnvelope(false);
     }
@@ -338,11 +436,12 @@ class SpiralSoundEngine {
   public setSoundEnabled(enabled: boolean): void {
     this.isSoundEnabled = enabled;
     if (enabled) {
-      this.ensureGraph();
-      void this.resume().then(() => {
-        this.syncAmbienceEnvelope(true);
-        this.playHoverBlip();
-      });
+      const graph = this.ensureGraph();
+      if (graph && graph.ctx.state === 'suspended') {
+        void graph.ctx.resume().catch(() => {});
+      }
+      this.syncAmbienceEnvelope(true);
+      this.playHoverBlip();
     } else {
       this.syncAmbienceEnvelope(false);
     }
@@ -369,24 +468,24 @@ class SpiralSoundEngine {
     const now = ctx.currentTime;
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(2200, now);
-    filter.frequency.exponentialRampToValueAtTime(520, now + 0.55);
+    filter.frequency.setValueAtTime(2400, now);
+    filter.frequency.exponentialRampToValueAtTime(560, now + 0.55);
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(0.42, now + 0.025);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
+    env.gain.linearRampToValueAtTime(0.45, now + 0.025);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
 
     filter.connect(env);
     env.connect(out);
 
-    [220, 330, 440].forEach((freq, idx) => {
+    [261.63, 329.63, 392.0, 523.25].forEach((freq, idx) => {
       const osc = ctx.createOscillator();
-      osc.type = idx === 1 ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.022);
+      osc.type = idx % 2 === 1 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.024);
       osc.connect(filter);
-      osc.start(now + idx * 0.022);
-      osc.stop(now + 0.62);
+      osc.start(now + idx * 0.024);
+      osc.stop(now + 0.68);
     });
   }
 
