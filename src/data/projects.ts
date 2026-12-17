@@ -159,25 +159,34 @@ export const PROJECTS: ProjectItem[] = [
     fallbackPalette: ['#0a0a0a', '#141414', '#21ffc0'],
   },
   {
-    id: 'realtime-sign-language-vision',
+    id: 'omnimedia-local-suite',
     index: '05',
-    title: 'real-time sign language vision',
-    category: 'ai & computer vision',
-    role: 'ml & edge vision engineer',
-    client: 'accessibility research',
-    year: '2025',
-    tech_stack: ['Python', 'PyTorch', 'OpenCV', 'ONNX Runtime', 'WebAssembly'],
-    summary:
-      'Low-latency hand-landmark gesture classifier translating continuous fingerspelling and dynamic sign sequences directly on edge hardware and in the browser.',
-    description: [
-      'Combines a 21-keypoint skeletal landmark extractor with a quantized lightweight temporal transformer trained in PyTorch, eliminating lighting sensitivity and background clutter while keeping model weights under 6MB.',
-      'Exported to ONNX Runtime with WebAssembly/WebGL execution providers to achieve sub-25ms inference per frame completely client-side with zero video frames leaving the user device.'
+    title: 'omnimedia • local media, converter & archive suite',
+    category: 'desktop app & local wasm',
+    role: 'creator • rust & frontend engineer',
+    client: 'open-source release',
+    year: '2026',
+    tech_stack: [
+      'Tauri v2',
+      'Rust',
+      'FFmpeg & yt-dlp',
+      'React & TypeScript',
+      'fflate & Canvas',
+      'Zip Slip Guard',
     ],
-    coverImage:
-      'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://github.com/bakayayeto',
-    githubUrl: 'https://github.com/bakayayeto',
-    fallbackPalette: ['#171316', '#2c2028', '#21ffc0'],
+    summary:
+      'Dual-target local-first media converter, Zip Slip-safe archive extractor, and asset backup suite pairing Tauri v2 + Rust sidecars on desktop with zero-server fflate & Canvas processing in the browser.',
+    description: [
+      'Engineered with a unified single-screen obsidian workspace that automatically routes dropped media, images, archives, and public URLs to the right local engine—wrapping native FFmpeg and yt-dlp sidecar binaries plus Rust zip/tar/flate2 extractors (with canonical Zip Slip directory-traversal protection) for hardware-speed, zero-upload batch processing.',
+      'Automatically falls back to genuine in-browser HTML5 Canvas image conversion (PNG, JPG, WEBP, AVIF) and fflate ZIP/TAR/GZ extraction when opened on the web, complete with live CLI previews, programmatic SEO preset routes, offline Pro license gating, and automated GitHub Actions Windows (.exe / .msi) release builds.'
+    ],
+    coverImage: '/media/omnimedia-frontpage.png',
+    liveUrl: '/omnimedia/',
+    githubUrl: 'https://github.com/bakayayeto/OmniMedia',
+    downloadUrl: 'https://github.com/bakayayeto/OmniMedia/releases/latest',
+    downloadLabel: 'download windows installer (.exe / .msi)',
+    openLiveOnCardClick: true,
+    fallbackPalette: ['#0a0a0a', '#121212', '#21ffc0'],
   },
   {
     id: 'kernel-ebpf-firewall',
