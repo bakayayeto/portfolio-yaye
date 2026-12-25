@@ -189,25 +189,32 @@ export const PROJECTS: ProjectItem[] = [
     fallbackPalette: ['#0a0a0a', '#121212', '#21ffc0'],
   },
   {
-    id: 'kernel-ebpf-firewall',
+    id: 'poyo-p2p-beam',
     index: '06',
-    title: 'kernel-space packet firewall',
-    category: 'networking & security',
-    role: 'systems & kernel developer',
-    client: 'linux networking project',
-    year: '2025',
-    tech_stack: ['C', 'Linux eBPF', 'XDP', 'RingBuf', 'TypeScript'],
-    summary:
-      'High-throughput eBPF/XDP packet filtering engine dropping malformed floods at NIC driver speed paired with a live ring-buffer traffic telemetry dashboard.',
-    description: [
-      'Attached directly at the Linux Express Data Path (XDP) hook before sk_buff allocation, the C eBPF program inspects L2/L3/L4 headers in nanoseconds to enforce token-bucket rate limits and dynamic CIDR blocklists stored in BPF hash maps.',
-      'Per-CPU ring buffers stream real-time drop counters, protocol histograms, and anomaly alerts to a lightweight user-space daemon and dark-mode telemetry UI without degrading forwarding throughput.'
+    title: 'poyo • minimalist p2p file beam & synced notes',
+    category: 'p2p web app & pwa',
+    role: 'creator • webrtc & ui engineer',
+    client: 'open-source release',
+    year: '2026',
+    tech_stack: [
+      'WebRTC DataChannels',
+      'Web Crypto AES-GCM',
+      'React 19 & TypeScript',
+      'Tailwind CSS v4',
+      'WSS Signaling Relay',
+      'PWA & QR Pairing',
     ],
-    coverImage:
-      'https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?auto=format&fit=crop&w=1400&q=85',
-    liveUrl: 'https://github.com/bakayayeto',
-    githubUrl: 'https://github.com/bakayayeto',
-    fallbackPalette: ['#0f1414', '#1b2726', '#21ffc0'],
+    summary:
+      'Zero-cloud, end-to-end encrypted peer-to-peer file beaming and live synced notes web app & installable PWA with instant QR pairing and a Swiss Specimen Sheet interface.',
+    description: [
+      'Streams files directly browser-to-browser over ordered WebRTC DataChannels in 64 KB chunks with bufferedAmountLowThreshold backpressure (256 KB) to transfer large files without RAM spikes, paired with a dedicated real-time notes and clipboard listing cached per room in localStorage.',
+      'Combines WebRTC DTLS with ephemeral Web Crypto AES-GCM 256-bit encryption, one-tap SVG QR room pairing (?room=CODE), an automatic zero-server WSS signaling relay with BroadcastChannel local fallback for instant cross-device pairing, and Add-to-Home-Screen mobile/desktop PWA support.'
+    ],
+    coverImage: '/media/poyo-frontpage.png',
+    liveUrl: '/poyo/',
+    githubUrl: 'https://github.com/bakayayeto/portfolio-yaye',
+    openLiveOnCardClick: true,
+    fallbackPalette: ['#fcfcfb', '#141413', '#d9381e'],
   },
   {
     id: 'audio-reactive-3d-portfolio',
