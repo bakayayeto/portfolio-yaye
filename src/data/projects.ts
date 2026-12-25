@@ -212,7 +212,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     coverImage: '/media/poyo-frontpage.png',
     liveUrl: '/poyo/',
-    githubUrl: 'https://github.com/bakayayeto/portfolio-yaye',
+    githubUrl: 'https://github.com/bakayayeto/poyo',
     openLiveOnCardClick: true,
     fallbackPalette: ['#fcfcfb', '#141413', '#d9381e'],
   },
