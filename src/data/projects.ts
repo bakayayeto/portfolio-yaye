@@ -205,10 +205,10 @@ export const PROJECTS: ProjectItem[] = [
       'PWA & QR Pairing',
     ],
     summary:
-      'Zero-cloud, end-to-end encrypted peer-to-peer file beaming and live synced notes web app & installable PWA with instant QR pairing and a Swiss Specimen Sheet interface.',
+      'Zero-cloud, end-to-end encrypted peer-to-peer lossless file beam and live synced notes web app & installable Mobile/Desktop PWA with instant QR pairing and device-origin indicators.',
     description: [
-      'Streams files directly browser-to-browser over ordered WebRTC DataChannels in 64 KB chunks with bufferedAmountLowThreshold backpressure (256 KB) to transfer large files without RAM spikes, paired with a dedicated real-time notes and clipboard listing cached per room in localStorage.',
-      'Combines WebRTC DTLS with ephemeral Web Crypto AES-GCM 256-bit encryption, one-tap SVG QR room pairing (?room=CODE), an automatic zero-server WSS signaling relay with BroadcastChannel local fallback for instant cross-device pairing, and Add-to-Home-Screen mobile/desktop PWA support.'
+      'Streams images, videos, and multi-GB files bit-for-bit at 100% original quality (zero compression) directly over ordered WebRTC DataChannels in 64 KB chunks with bufferedAmountLowThreshold backpressure, inline original-resolution media previews, and one-tap downloads.',
+      'Pairs a Swiss Specimen Sheet interface with live synced notes tagged by subtle mobile/desktop device icons, ephemeral Web Crypto AES-GCM 256-bit encryption, one-tap SVG QR room pairing (?room=CODE), a zero-server MQTT-over-WSS signaling relay with BroadcastChannel fallback, and one-click Mobile & Desktop PWA installation.'
     ],
     coverImage: '/media/poyo-frontpage.png',
     liveUrl: '/poyo/',
