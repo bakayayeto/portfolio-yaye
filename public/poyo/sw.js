@@ -1,4 +1,4 @@
-const CACHE_NAME = 'poyo-app-my2ofg1h';
+const CACHE_NAME = 'poyo-app-my2oxbu7';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
