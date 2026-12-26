@@ -1,4 +1,4 @@
-const CACHE_NAME = 'poyo-app-my4vqy6c';
+const CACHE_NAME = 'poyo-app-my4xbap2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -27,6 +27,23 @@ self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow('./');
+      }
+      return undefined;
+    })
+  );
 });
 
 self.addEventListener('fetch', (event) => {
